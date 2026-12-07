@@ -1,0 +1,10 @@
+﻿__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+data/raw/*.zip
+data/raw/**/*.csv
+data/processed/*.jsonl
+data/audit/*.json
+docs
