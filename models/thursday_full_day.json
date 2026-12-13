@@ -1,0 +1,50 @@
+{
+  "day": "thursday",
+  "model": "models\\selected_model.joblib",
+  "row_count": 362076,
+  "metrics": {
+    "accuracy": 0.909684707078072,
+    "balanced_accuracy": 0.773076283625008,
+    "precision_attack": 0.9977654766136814,
+    "recall_attack": 0.5464558387917727,
+    "f1_attack": 0.7061614355416977,
+    "confusion_matrix_benign_attack": [
+      [
+        290081,
+        88
+      ],
+      [
+        32613,
+        39294
+      ]
+    ]
+  },
+  "by_evaluation_label": {
+    "BENIGN": {
+      "total": 290169,
+      "false_alarms": 88
+    },
+    "Infiltration": {
+      "total": 36,
+      "missed": 36
+    },
+    "Infiltration - Portscan": {
+      "total": 71767,
+      "missed": 32474,
+      "detected": 39293
+    },
+    "Web Attack - Brute Force": {
+      "total": 73,
+      "missed": 73
+    },
+    "Web Attack - SQL Injection": {
+      "total": 13,
+      "missed": 12,
+      "detected": 1
+    },
+    "Web Attack - XSS": {
+      "total": 18,
+      "missed": 18
+    }
+  }
+}
