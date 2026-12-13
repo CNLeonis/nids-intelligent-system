@@ -1,0 +1,12 @@
+[tool.mypy]
+python_version = "3.12"
+files = ["backend"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["joblib", "sklearn", "sklearn.*"]
+ignore_missing_imports = true
+
+[tool.pylint.main]
+extension-pkg-allow-list = ["orjson"]
+persistent = false
