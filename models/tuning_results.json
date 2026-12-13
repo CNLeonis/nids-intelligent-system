@@ -1,0 +1,389 @@
+{
+  "task": "binary BENIGN versus attack classification",
+  "source": "locally prepared CIC-IDS2017 improved JSONL",
+  "feature_count": 83,
+  "feature_names": [
+    "dst_port",
+    "protocol",
+    "flow_duration",
+    "total_fwd_packet",
+    "total_bwd_packets",
+    "total_length_of_fwd_packet",
+    "total_length_of_bwd_packet",
+    "fwd_packet_length_max",
+    "fwd_packet_length_min",
+    "fwd_packet_length_mean",
+    "fwd_packet_length_std",
+    "bwd_packet_length_max",
+    "bwd_packet_length_min",
+    "bwd_packet_length_mean",
+    "bwd_packet_length_std",
+    "flow_bytes_s",
+    "flow_packets_s",
+    "flow_iat_mean",
+    "flow_iat_std",
+    "flow_iat_max",
+    "flow_iat_min",
+    "fwd_iat_total",
+    "fwd_iat_mean",
+    "fwd_iat_std",
+    "fwd_iat_max",
+    "fwd_iat_min",
+    "bwd_iat_total",
+    "bwd_iat_mean",
+    "bwd_iat_std",
+    "bwd_iat_max",
+    "bwd_iat_min",
+    "fwd_psh_flags",
+    "bwd_psh_flags",
+    "fwd_urg_flags",
+    "bwd_urg_flags",
+    "fwd_rst_flags",
+    "bwd_rst_flags",
+    "fwd_header_length",
+    "bwd_header_length",
+    "fwd_packets_s",
+    "bwd_packets_s",
+    "packet_length_min",
+    "packet_length_max",
+    "packet_length_mean",
+    "packet_length_std",
+    "packet_length_variance",
+    "fin_flag_count",
+    "syn_flag_count",
+    "rst_flag_count",
+    "psh_flag_count",
+    "ack_flag_count",
+    "urg_flag_count",
+    "cwr_flag_count",
+    "ece_flag_count",
+    "down_up_ratio",
+    "average_packet_size",
+    "fwd_segment_size_avg",
+    "bwd_segment_size_avg",
+    "fwd_bytes_bulk_avg",
+    "fwd_packet_bulk_avg",
+    "fwd_bulk_rate_avg",
+    "bwd_bytes_bulk_avg",
+    "bwd_packet_bulk_avg",
+    "bwd_bulk_rate_avg",
+    "subflow_fwd_packets",
+    "subflow_fwd_bytes",
+    "subflow_bwd_packets",
+    "subflow_bwd_bytes",
+    "fwd_init_win_bytes",
+    "bwd_init_win_bytes",
+    "fwd_act_data_pkts",
+    "fwd_seg_size_min",
+    "active_mean",
+    "active_std",
+    "active_max",
+    "active_min",
+    "idle_mean",
+    "idle_std",
+    "idle_max",
+    "idle_min",
+    "icmp_code",
+    "icmp_type",
+    "total_tcp_flow_time"
+  ],
+  "seed": 42,
+  "selection_rule": "highest attack-class F1 on validation, then recall, then precision; threshold fixed at 0.5",
+  "split": "Thursday is a whole-day final test; other days split 80/20 by deterministic flow_id hash into train/validation",
+  "sampling": "40,000 per class in train; 25,000 natural-prevalence validation; 30,000 natural-prevalence Thursday test",
+  "sample_counts": {
+    "train": {
+      "benign": 40000,
+      "attack": 40000
+    },
+    "validation": {
+      "benign": 18778,
+      "attack": 6222
+    },
+    "test": {
+      "benign": 24076,
+      "attack": 5924
+    }
+  },
+  "source_counts": {
+    "counts_by_day": {
+      "friday": 547557,
+      "monday": 371624,
+      "thursday": 362076,
+      "tuesday": 322078,
+      "wednesday": 496641
+    },
+    "partition_counts": {
+      "train": {
+        "0": 1041009,
+        "1": 347519
+      },
+      "validation": {
+        "0": 263367,
+        "1": 86005
+      },
+      "test": {
+        "0": 290169,
+        "1": 71907
+      }
+    }
+  },
+  "sklearn_version": "1.7.2",
+  "candidates": [
+    {
+      "name": "rf_60_depth14_leaf5",
+      "scaled": false,
+      "validation": {
+        "accuracy": 0.99972,
+        "balanced_accuracy": 0.9995449461280648,
+        "precision_attack": 0.9996784048882457,
+        "recall_attack": 0.999196399871424,
+        "f1_attack": 0.9994373442649305,
+        "f2_attack": 0.99929276368663,
+        "average_precision_attack": 0.9999976084131188,
+        "confusion_matrix_benign_attack": [
+          [
+            18776,
+            2
+          ],
+          [
+            5,
+            6217
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rf_60_depth14_leaf5_scaled",
+      "scaled": true,
+      "validation": {
+        "accuracy": 0.99972,
+        "balanced_accuracy": 0.9995449461280648,
+        "precision_attack": 0.9996784048882457,
+        "recall_attack": 0.999196399871424,
+        "f1_attack": 0.9994373442649305,
+        "f2_attack": 0.99929276368663,
+        "average_precision_attack": 0.9999976851974213,
+        "confusion_matrix_benign_attack": [
+          [
+            18776,
+            2
+          ],
+          [
+            5,
+            6217
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rf_60_depth10_leaf5",
+      "scaled": false,
+      "validation": {
+        "accuracy": 0.99968,
+        "balanced_accuracy": 0.9995183192242412,
+        "precision_attack": 0.9995176848874598,
+        "recall_attack": 0.999196399871424,
+        "f1_attack": 0.9993570165568236,
+        "f2_attack": 0.9992606403497493,
+        "average_precision_attack": 0.9999921334536723,
+        "confusion_matrix_benign_attack": [
+          [
+            18775,
+            3
+          ],
+          [
+            5,
+            6217
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rf_120_depth14_leaf5",
+      "scaled": false,
+      "validation": {
+        "accuracy": 0.99968,
+        "balanced_accuracy": 0.9995183192242412,
+        "precision_attack": 0.9995176848874598,
+        "recall_attack": 0.999196399871424,
+        "f1_attack": 0.9993570165568236,
+        "f2_attack": 0.9992606403497493,
+        "average_precision_attack": 0.9999975579314839,
+        "confusion_matrix_benign_attack": [
+          [
+            18775,
+            3
+          ],
+          [
+            5,
+            6217
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rf_120_depth20_leaf2",
+      "scaled": false,
+      "validation": {
+        "accuracy": 0.99972,
+        "balanced_accuracy": 0.9995986792370988,
+        "precision_attack": 0.9995177624176177,
+        "recall_attack": 0.9993571198971392,
+        "f1_attack": 0.9994374347022422,
+        "f2_attack": 0.9993892442701469,
+        "average_precision_attack": 0.9999990210589104,
+        "confusion_matrix_benign_attack": [
+          [
+            18775,
+            3
+          ],
+          [
+            4,
+            6218
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hgb_100_leaf31_lr010",
+      "scaled": false,
+      "validation": {
+        "accuracy": 0.9998,
+        "balanced_accuracy": 0.9998131323718479,
+        "precision_attack": 0.9993574297188755,
+        "recall_attack": 0.9998392799742848,
+        "f1_attack": 0.9995982967783401,
+        "f2_attack": 0.9997428727541542,
+        "average_precision_attack": 0.9999991496646853,
+        "confusion_matrix_benign_attack": [
+          [
+            18774,
+            4
+          ],
+          [
+            1,
+            6221
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hgb_100_leaf31_lr010_scaled",
+      "scaled": true,
+      "validation": {
+        "accuracy": 0.9998,
+        "balanced_accuracy": 0.9998131323718479,
+        "precision_attack": 0.9993574297188755,
+        "recall_attack": 0.9998392799742848,
+        "f1_attack": 0.9995982967783401,
+        "f2_attack": 0.9997428727541542,
+        "average_precision_attack": 0.9999991496646853,
+        "confusion_matrix_benign_attack": [
+          [
+            18774,
+            4
+          ],
+          [
+            1,
+            6221
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hgb_200_leaf31_lr005",
+      "scaled": false,
+      "validation": {
+        "accuracy": 0.9998,
+        "balanced_accuracy": 0.9998131323718479,
+        "precision_attack": 0.9993574297188755,
+        "recall_attack": 0.9998392799742848,
+        "f1_attack": 0.9995982967783401,
+        "f2_attack": 0.9997428727541542,
+        "average_precision_attack": 0.9999985117709224,
+        "confusion_matrix_benign_attack": [
+          [
+            18774,
+            4
+          ],
+          [
+            1,
+            6221
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hgb_150_leaf15_lr010",
+      "scaled": false,
+      "validation": {
+        "accuracy": 0.99992,
+        "balanced_accuracy": 0.9998930130833188,
+        "precision_attack": 0.9998392799742848,
+        "recall_attack": 0.9998392799742848,
+        "f1_attack": 0.9998392799742848,
+        "f2_attack": 0.9998392799742848,
+        "average_precision_attack": 0.9999997415909974,
+        "confusion_matrix_benign_attack": [
+          [
+            18777,
+            1
+          ],
+          [
+            1,
+            6221
+          ]
+        ]
+      }
+    },
+    {
+      "name": "logistic_scaled_c1",
+      "scaled": true,
+      "validation": {
+        "accuracy": 0.99024,
+        "balanced_accuracy": 0.9919447753050505,
+        "precision_attack": 0.9664481897627965,
+        "recall_attack": 0.9953391192542591,
+        "f1_attack": 0.9806809184481393,
+        "f2_attack": 0.9894235685071575,
+        "average_precision_attack": 0.9950377151339133,
+        "confusion_matrix_benign_attack": [
+          [
+            18563,
+            215
+          ],
+          [
+            29,
+            6193
+          ]
+        ]
+      }
+    }
+  ],
+  "selected": "hgb_150_leaf15_lr010",
+  "thursday_test": {
+    "accuracy": 0.9090666666666667,
+    "balanced_accuracy": 0.7703865174191249,
+    "precision_attack": 0.9968905472636815,
+    "recall_attack": 0.5411883862255233,
+    "f1_attack": 0.7015317286652079,
+    "f2_attack": 0.5956450653983353,
+    "average_precision_attack": 0.9869934116738966,
+    "confusion_matrix_benign_attack": [
+      [
+        24066,
+        10
+      ],
+      [
+        2718,
+        3206
+      ]
+    ]
+  },
+  "limitations": [
+    "This is a finite candidate search, not proof of global optimality.",
+    "Validation shares historical dataset conditions with training; Thursday is a different day but the same dataset.",
+    "Performance on a live network or completely new attack families is not established."
+  ]
+}
