@@ -1,0 +1,146 @@
+{
+  "task": "binary BENIGN versus attack classification",
+  "source": "locally prepared CIC-IDS2017 improved JSONL",
+  "target": "evaluation_label != BENIGN",
+  "feature_count": 83,
+  "feature_names": [
+    "dst_port",
+    "protocol",
+    "flow_duration",
+    "total_fwd_packet",
+    "total_bwd_packets",
+    "total_length_of_fwd_packet",
+    "total_length_of_bwd_packet",
+    "fwd_packet_length_max",
+    "fwd_packet_length_min",
+    "fwd_packet_length_mean",
+    "fwd_packet_length_std",
+    "bwd_packet_length_max",
+    "bwd_packet_length_min",
+    "bwd_packet_length_mean",
+    "bwd_packet_length_std",
+    "flow_bytes_s",
+    "flow_packets_s",
+    "flow_iat_mean",
+    "flow_iat_std",
+    "flow_iat_max",
+    "flow_iat_min",
+    "fwd_iat_total",
+    "fwd_iat_mean",
+    "fwd_iat_std",
+    "fwd_iat_max",
+    "fwd_iat_min",
+    "bwd_iat_total",
+    "bwd_iat_mean",
+    "bwd_iat_std",
+    "bwd_iat_max",
+    "bwd_iat_min",
+    "fwd_psh_flags",
+    "bwd_psh_flags",
+    "fwd_urg_flags",
+    "bwd_urg_flags",
+    "fwd_rst_flags",
+    "bwd_rst_flags",
+    "fwd_header_length",
+    "bwd_header_length",
+    "fwd_packets_s",
+    "bwd_packets_s",
+    "packet_length_min",
+    "packet_length_max",
+    "packet_length_mean",
+    "packet_length_std",
+    "packet_length_variance",
+    "fin_flag_count",
+    "syn_flag_count",
+    "rst_flag_count",
+    "psh_flag_count",
+    "ack_flag_count",
+    "urg_flag_count",
+    "cwr_flag_count",
+    "ece_flag_count",
+    "down_up_ratio",
+    "average_packet_size",
+    "fwd_segment_size_avg",
+    "bwd_segment_size_avg",
+    "fwd_bytes_bulk_avg",
+    "fwd_packet_bulk_avg",
+    "fwd_bulk_rate_avg",
+    "bwd_bytes_bulk_avg",
+    "bwd_packet_bulk_avg",
+    "bwd_bulk_rate_avg",
+    "subflow_fwd_packets",
+    "subflow_fwd_bytes",
+    "subflow_bwd_packets",
+    "subflow_bwd_bytes",
+    "fwd_init_win_bytes",
+    "bwd_init_win_bytes",
+    "fwd_act_data_pkts",
+    "fwd_seg_size_min",
+    "active_mean",
+    "active_std",
+    "active_max",
+    "active_min",
+    "idle_mean",
+    "idle_std",
+    "idle_max",
+    "idle_min",
+    "icmp_code",
+    "icmp_type",
+    "total_tcp_flow_time"
+  ],
+  "partition": "holdout day friday; train on the other days",
+  "sampling": "uniform reservoir within each training class; uniform reservoir on whole test partition",
+  "seed": 42,
+  "rows_by_file": {
+    "friday": 547557,
+    "monday": 371624,
+    "thursday": 362076,
+    "tuesday": 322078,
+    "wednesday": 496641
+  },
+  "partition_counts": {
+    "train": {
+      "0": 1301934,
+      "1": 250485
+    },
+    "test": {
+      "0": 292611,
+      "1": 254946
+    }
+  },
+  "sample_counts": {
+    "train": {
+      "benign": 40000,
+      "attack": 40000
+    },
+    "test": {
+      "benign": 16066,
+      "attack": 13934
+    }
+  },
+  "model": "RandomForestClassifier(n_estimators=60, max_depth=14, min_samples_leaf=5)",
+  "sklearn_version": "1.7.2",
+  "metrics": {
+    "accuracy": 0.9963,
+    "balanced_accuracy": 0.9960216988159096,
+    "precision_attack": 0.9999276672694394,
+    "recall_attack": 0.9921056408784269,
+    "f1_attack": 0.9960012968766886,
+    "average_precision_attack": 0.9998565178580244,
+    "confusion_matrix_benign_attack": [
+      [
+        16065,
+        1
+      ],
+      [
+        110,
+        13824
+      ]
+    ]
+  },
+  "limitations": [
+    "Training and test data come from the same historical dataset; real-network performance is unknown.",
+    "The test set is a sample, not the complete held-out partition.",
+    "Binary classification does not distinguish attack families or novel attacks."
+  ]
+}
