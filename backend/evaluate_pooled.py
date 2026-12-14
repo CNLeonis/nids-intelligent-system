@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import random
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,10 @@ from sklearn.metrics import (
     recall_score,
 )
 
-from train_baseline import feature_vector, reservoir_slot
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from backend.train_baseline import feature_vector, reservoir_slot
 
 
 SEED = 42

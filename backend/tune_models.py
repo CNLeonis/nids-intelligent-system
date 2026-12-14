@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import random
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import TypedDict
@@ -39,7 +40,10 @@ from sklearn.metrics import (
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from train_baseline import feature_vector, reservoir_slot
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from backend.train_baseline import feature_vector, reservoir_slot
 
 
 SEED = 42

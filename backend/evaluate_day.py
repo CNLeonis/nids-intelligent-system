@@ -1,11 +1,13 @@
-"""Evaluate a locally trained binary model on every record of one JSONL day."""
+"""Compare ML, behavior rules and their joint decision on a complete JSONL day."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Any
 
 import joblib
 import numpy as np
@@ -19,92 +21,154 @@ from sklearn.metrics import (
     recall_score,
 )
 
-from train_baseline import feature_vector
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from backend.inference import BehaviorContext, decide
+
+
+def metrics(truth: list[int], predicted: list[int]) -> dict[str, Any]:
+    """Use identical metrics and class order for all three decision paths."""
+    return {
+        "accuracy": float(accuracy_score(truth, predicted)),
+        "balanced_accuracy": float(balanced_accuracy_score(truth, predicted)),
+        "precision_attack": float(precision_score(truth, predicted, zero_division=0)),
+        "recall_attack": float(recall_score(truth, predicted, zero_division=0)),
+        "f1_attack": float(f1_score(truth, predicted, zero_division=0)),
+        "confusion_matrix_benign_attack": confusion_matrix(
+            truth, predicted, labels=[0, 1]
+        ).tolist(),
+    }
+
+
+def evaluate_day(
+    path: Path, artifact: dict[str, Any], *, batch_size: int = 5000,
+) -> dict[str, Any]:
+    """Score the same flows with ML, rules and ML OR rules after window completion."""
+    if batch_size < 1:
+        raise ValueError("Batch size must be positive")
+    pipeline = artifact["pipeline"]
+    features = artifact["feature_names"]
+    context = BehaviorContext.from_jsonl(path)
+    truth: list[int] = []
+    predictions: dict[str, list[int]] = {name: [] for name in ("ml", "rules", "hybrid")}
+    by_label: dict[str, dict[str, Counter[str]]] = {
+        name: defaultdict(Counter) for name in predictions
+    }
+    effects: Counter[str] = Counter({
+        "changed_predictions": 0, "additional_detected_attacks": 0,
+        "additional_false_alarms": 0,
+    })
+    sources: Counter[str] = Counter()
+    rules: Counter[str] = Counter()
+    changed_examples: list[dict[str, Any]] = []
+    batch: list[tuple[int, dict[str, Any]]] = []
+
+    def flush_batch() -> None:
+        if not batch:
+            return
+        vectors = np.array([
+            [np.nan if record.get(name) is None else float(record[name]) for name in features]
+            for _, record in batch
+        ], dtype=np.float64)
+        probabilities = pipeline.predict_proba(vectors)[:, 1]
+        for (line_number, record), probability in zip(batch, probabilities):
+            result = decide(record, float(probability), context)
+            # Historical truth is read only after inference has completed.
+            label = str(record["evaluation_label"])
+            target = int(label != "BENIGN")
+            truth.append(target)
+            decisions = {
+                "ml": int(result["model_prediction"] == "attack"),
+                "rules": int(result["rule_prediction"] == "attack"),
+                "hybrid": int(result["final_prediction"] == "attack"),
+            }
+            for name, decision in decisions.items():
+                predictions[name].append(decision)
+                counts = by_label[name][label]
+                counts["total"] += 1
+                if target and decision:
+                    counts["detected"] += 1
+                elif target:
+                    counts["missed"] += 1
+                elif decision:
+                    counts["false_alarms"] += 1
+            sources[result["decision_source"]] += 1
+            rules.update(result["matched_rules"])
+            if result["rules_changed_prediction"]:
+                effects["changed_predictions"] += 1
+                effects["additional_detected_attacks" if target else "additional_false_alarms"] += 1
+                if len(changed_examples) < 5:
+                    changed_examples.append({
+                        "line": line_number, "flow_id": record.get("flow_id"),
+                        "evaluation_label": label, **result,
+                    })
+        batch.clear()
+
+    with path.open("rb") as source:
+        for line_number, line in enumerate(source, 1):
+            record = orjson.loads(line)
+            batch.append((line_number, record))
+            if len(batch) >= batch_size:
+                flush_batch()
+    flush_batch()
+    if not truth:
+        raise ValueError("Cannot evaluate an empty JSONL file")
+
+    comparison = {
+        name: {
+            "metrics": metrics(truth, predicted),
+            "by_evaluation_label": {
+                label: dict(counts) for label, counts in sorted(by_label[name].items())
+            },
+        }
+        for name, predicted in predictions.items()
+    }
+    return {
+        "day": path.stem,
+        "row_count": len(truth),
+        "decision_policy": "attack if ML probability >= 0.5 OR a behavior rule matches",
+        "metrics_scope": "hybrid",
+        **comparison["hybrid"],
+        "comparison": comparison,
+        "rule_effect": dict(effects),
+        "decision_sources": dict(sorted(sources.items())),
+        "matched_flows_by_rule": dict(sorted(rules.items())),
+        "changed_examples": changed_examples,
+        "limitations": [
+            "Retrospective per-flow decisions use completed minute windows, not live detection.",
+            "Rule thresholds were selected after inspecting this dataset; hybrid results are exploratory.",
+            "All flows of the matching pair (K1) or TCP service (K2-K4) inherit the window finding, including benign flows.",
+            "No rule match means no evidence, not proof of benign traffic; rules-only metrics treat no match as no alarm.",
+            "An alert requests review and does not confirm an attack or block traffic.",
+        ],
+    }
 
 
 def main() -> None:
-    """Evaluate every record in a prepared daily file."""
+    """Write a comparison without overwriting earlier ML-only reports by default."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jsonl", type=Path)
-    parser.add_argument(
-        "--model", type=Path, default=Path("models/selected_model.joblib")
-    )
+    parser.add_argument("--model", type=Path, default=Path("models/selected_model.joblib"))
     parser.add_argument(
         "--output", type=Path,
-        help="Output JSON path (default: models/<day>_full_day.json)",
+        help="Output JSON path (default: models/<day>_hybrid.json)",
     )
     parser.add_argument("--batch-size", type=int, default=5000)
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
-    output = args.output or Path("models") / f"{args.jsonl.stem}_full_day.json"
-
-    artifact = joblib.load(args.model)
-    pipeline = artifact["pipeline"]
-    features = artifact["feature_names"]
-    truth: list[int] = []
-    predicted: list[int] = []
-    by_label: dict[str, Counter[str]] = defaultdict(Counter)
-    vectors: list[np.ndarray] = []
-    labels: list[str] = []
-
-    def flush_batch() -> None:
-        if not vectors:
-            return
-        batch_pred = pipeline.predict(np.stack(vectors))
-        for label, decision in zip(labels, batch_pred):
-            target = int(label != "BENIGN")
-            decision = int(decision)
-            truth.append(target)
-            predicted.append(decision)
-            by_label[label]["total"] += 1
-            if target == 1 and decision == 1:
-                by_label[label]["detected"] += 1
-            elif target == 1:
-                by_label[label]["missed"] += 1
-            elif decision == 1:
-                by_label[label]["false_alarms"] += 1
-        vectors.clear()
-        labels.clear()
-
-    with args.jsonl.open("rb") as source:
-        for line in source:
-            record = orjson.loads(line)
-            labels.append(record["evaluation_label"])
-            vectors.append(feature_vector(record, features))
-            if len(vectors) >= args.batch_size:
-                flush_batch()
-    flush_batch()
-
-    report = {
-        "day": args.jsonl.stem,
-        "model": str(args.model),
-        "row_count": len(truth),
-        "metrics": {
-            "accuracy": accuracy_score(truth, predicted),
-            "balanced_accuracy": balanced_accuracy_score(truth, predicted),
-            "precision_attack": precision_score(
-                truth, predicted, zero_division=0
-            ),
-            "recall_attack": recall_score(truth, predicted, zero_division=0),
-            "f1_attack": f1_score(truth, predicted, zero_division=0),
-            "confusion_matrix_benign_attack": confusion_matrix(
-                truth, predicted, labels=[0, 1]
-            ).tolist(),
-        },
-        "by_evaluation_label": {
-            name: dict(counts)
-            for name, counts in sorted(by_label.items())
-        },
-    }
+    output = args.output or Path("models") / f"{args.jsonl.stem}_hybrid.json"
+    report = evaluate_day(args.jsonl, joblib.load(args.model), batch_size=args.batch_size)
+    report["model"] = str(args.model)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     summary = {
         "row_count": report["row_count"],
-        "metrics": report["metrics"],
-        "by_evaluation_label": report["by_evaluation_label"],
+        "comparison": report["comparison"],
+        "rule_effect": report["rule_effect"],
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

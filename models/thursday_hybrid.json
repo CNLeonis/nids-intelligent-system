@@ -1,0 +1,411 @@
+{
+  "day": "thursday",
+  "row_count": 362076,
+  "decision_policy": "attack if ML probability >= 0.5 OR a behavior rule matches",
+  "metrics_scope": "hybrid",
+  "metrics": {
+    "accuracy": 0.9983953645091086,
+    "balanced_accuracy": 0.9964203252343089,
+    "precision_attack": 0.9987692651953791,
+    "recall_attack": 0.9931439220103745,
+    "f1_attack": 0.9959486503636452,
+    "confusion_matrix_benign_attack": [
+      [
+        290081,
+        88
+      ],
+      [
+        493,
+        71414
+      ]
+    ]
+  },
+  "by_evaluation_label": {
+    "BENIGN": {
+      "total": 290169,
+      "false_alarms": 88
+    },
+    "Infiltration": {
+      "total": 36,
+      "missed": 36
+    },
+    "Infiltration - Portscan": {
+      "total": 71767,
+      "detected": 71413,
+      "missed": 354
+    },
+    "Web Attack - Brute Force": {
+      "total": 73,
+      "missed": 73
+    },
+    "Web Attack - SQL Injection": {
+      "total": 13,
+      "missed": 12,
+      "detected": 1
+    },
+    "Web Attack - XSS": {
+      "total": 18,
+      "missed": 18
+    }
+  },
+  "comparison": {
+    "ml": {
+      "metrics": {
+        "accuracy": 0.909684707078072,
+        "balanced_accuracy": 0.773076283625008,
+        "precision_attack": 0.9977654766136814,
+        "recall_attack": 0.5464558387917727,
+        "f1_attack": 0.7061614355416977,
+        "confusion_matrix_benign_attack": [
+          [
+            290081,
+            88
+          ],
+          [
+            32613,
+            39294
+          ]
+        ]
+      },
+      "by_evaluation_label": {
+        "BENIGN": {
+          "total": 290169,
+          "false_alarms": 88
+        },
+        "Infiltration": {
+          "total": 36,
+          "missed": 36
+        },
+        "Infiltration - Portscan": {
+          "total": 71767,
+          "missed": 32474,
+          "detected": 39293
+        },
+        "Web Attack - Brute Force": {
+          "total": 73,
+          "missed": 73
+        },
+        "Web Attack - SQL Injection": {
+          "total": 13,
+          "missed": 12,
+          "detected": 1
+        },
+        "Web Attack - XSS": {
+          "total": 18,
+          "missed": 18
+        }
+      }
+    },
+    "rules": {
+      "metrics": {
+        "accuracy": 0.99834288933815,
+        "balanced_accuracy": 0.9958279444282198,
+        "precision_attack": 1.0,
+        "recall_attack": 0.9916558888564395,
+        "f1_attack": 0.9958104654572877,
+        "confusion_matrix_benign_attack": [
+          [
+            290169,
+            0
+          ],
+          [
+            600,
+            71307
+          ]
+        ]
+      },
+      "by_evaluation_label": {
+        "BENIGN": {
+          "total": 290169
+        },
+        "Infiltration": {
+          "total": 36,
+          "missed": 36
+        },
+        "Infiltration - Portscan": {
+          "total": 71767,
+          "detected": 71307,
+          "missed": 460
+        },
+        "Web Attack - Brute Force": {
+          "total": 73,
+          "missed": 73
+        },
+        "Web Attack - SQL Injection": {
+          "total": 13,
+          "missed": 13
+        },
+        "Web Attack - XSS": {
+          "total": 18,
+          "missed": 18
+        }
+      }
+    },
+    "hybrid": {
+      "metrics": {
+        "accuracy": 0.9983953645091086,
+        "balanced_accuracy": 0.9964203252343089,
+        "precision_attack": 0.9987692651953791,
+        "recall_attack": 0.9931439220103745,
+        "f1_attack": 0.9959486503636452,
+        "confusion_matrix_benign_attack": [
+          [
+            290081,
+            88
+          ],
+          [
+            493,
+            71414
+          ]
+        ]
+      },
+      "by_evaluation_label": {
+        "BENIGN": {
+          "total": 290169,
+          "false_alarms": 88
+        },
+        "Infiltration": {
+          "total": 36,
+          "missed": 36
+        },
+        "Infiltration - Portscan": {
+          "total": 71767,
+          "detected": 71413,
+          "missed": 354
+        },
+        "Web Attack - Brute Force": {
+          "total": 73,
+          "missed": 73
+        },
+        "Web Attack - SQL Injection": {
+          "total": 13,
+          "missed": 12,
+          "detected": 1
+        },
+        "Web Attack - XSS": {
+          "total": 18,
+          "missed": 18
+        }
+      }
+    }
+  },
+  "rule_effect": {
+    "changed_predictions": 32120,
+    "additional_detected_attacks": 32120,
+    "additional_false_alarms": 0
+  },
+  "decision_sources": {
+    "model": 195,
+    "model_and_rules": 39187,
+    "none": 290574,
+    "rules": 32120
+  },
+  "matched_flows_by_rule": {
+    "K1": 71307
+  },
+  "changed_examples": [
+    {
+      "line": 66287,
+      "flow_id": "192.168.10.8-192.168.10.5-0-0-1",
+      "evaluation_label": "Infiltration - Portscan",
+      "model_prediction": "benign",
+      "attack_probability": 0.0004988011080142092,
+      "model_threshold": 0.5,
+      "rule_prediction": "attack",
+      "final_prediction": "attack",
+      "decision": "alert",
+      "recommended_action": "review",
+      "decision_source": "rules",
+      "rules_changed_prediction": true,
+      "matched_rules": [
+        "K1"
+      ],
+      "candidate_families": [
+        "port_scanning"
+      ],
+      "rule_findings": [
+        {
+          "window_start": "2017-07-06 17:33",
+          "src_ip": "192.168.10.8",
+          "dst_ip": "192.168.10.5",
+          "rule": "K1",
+          "candidate_family": "port_scanning",
+          "reason": "Wiele różnych portów docelowych jednego hosta w ciągu minuty",
+          "evidence": {
+            "distinct_dst_ports": 1004,
+            "flows": 2019
+          }
+        }
+      ],
+      "reasons": [
+        "Reguły zmieniły decyzję ML z benign na attack",
+        "Wiele różnych portów docelowych jednego hosta w ciągu minuty"
+      ],
+      "context_scope": "completed_minute_windows"
+    },
+    {
+      "line": 68707,
+      "flow_id": "192.168.10.8-192.168.10.16-0-0-1",
+      "evaluation_label": "Infiltration - Portscan",
+      "model_prediction": "benign",
+      "attack_probability": 0.02817494666745326,
+      "model_threshold": 0.5,
+      "rule_prediction": "attack",
+      "final_prediction": "attack",
+      "decision": "alert",
+      "recommended_action": "review",
+      "decision_source": "rules",
+      "rules_changed_prediction": true,
+      "matched_rules": [
+        "K1"
+      ],
+      "candidate_families": [
+        "port_scanning"
+      ],
+      "rule_findings": [
+        {
+          "window_start": "2017-07-06 18:10",
+          "src_ip": "192.168.10.8",
+          "dst_ip": "192.168.10.16",
+          "rule": "K1",
+          "candidate_family": "port_scanning",
+          "reason": "Wiele różnych portów docelowych jednego hosta w ciągu minuty",
+          "evidence": {
+            "distinct_dst_ports": 940,
+            "flows": 1321
+          }
+        }
+      ],
+      "reasons": [
+        "Reguły zmieniły decyzję ML z benign na attack",
+        "Wiele różnych portów docelowych jednego hosta w ciągu minuty"
+      ],
+      "context_scope": "completed_minute_windows"
+    },
+    {
+      "line": 68925,
+      "flow_id": "192.168.10.8-192.168.10.17-0-0-1",
+      "evaluation_label": "Infiltration - Portscan",
+      "model_prediction": "benign",
+      "attack_probability": 0.20831195240858283,
+      "model_threshold": 0.5,
+      "rule_prediction": "attack",
+      "final_prediction": "attack",
+      "decision": "alert",
+      "recommended_action": "review",
+      "decision_source": "rules",
+      "rules_changed_prediction": true,
+      "matched_rules": [
+        "K1"
+      ],
+      "candidate_families": [
+        "port_scanning"
+      ],
+      "rule_findings": [
+        {
+          "window_start": "2017-07-06 18:11",
+          "src_ip": "192.168.10.8",
+          "dst_ip": "192.168.10.17",
+          "rule": "K1",
+          "candidate_family": "port_scanning",
+          "reason": "Wiele różnych portów docelowych jednego hosta w ciągu minuty",
+          "evidence": {
+            "distinct_dst_ports": 1002,
+            "flows": 1048
+          }
+        }
+      ],
+      "reasons": [
+        "Reguły zmieniły decyzję ML z benign na attack",
+        "Wiele różnych portów docelowych jednego hosta w ciągu minuty"
+      ],
+      "context_scope": "completed_minute_windows"
+    },
+    {
+      "line": 69200,
+      "flow_id": "192.168.10.8-192.168.10.19-0-0-1",
+      "evaluation_label": "Infiltration - Portscan",
+      "model_prediction": "benign",
+      "attack_probability": 0.20831195240858283,
+      "model_threshold": 0.5,
+      "rule_prediction": "attack",
+      "final_prediction": "attack",
+      "decision": "alert",
+      "recommended_action": "review",
+      "decision_source": "rules",
+      "rules_changed_prediction": true,
+      "matched_rules": [
+        "K1"
+      ],
+      "candidate_families": [
+        "port_scanning"
+      ],
+      "rule_findings": [
+        {
+          "window_start": "2017-07-06 18:12",
+          "src_ip": "192.168.10.8",
+          "dst_ip": "192.168.10.19",
+          "rule": "K1",
+          "candidate_family": "port_scanning",
+          "reason": "Wiele różnych portów docelowych jednego hosta w ciągu minuty",
+          "evidence": {
+            "distinct_dst_ports": 955,
+            "flows": 1176
+          }
+        }
+      ],
+      "reasons": [
+        "Reguły zmieniły decyzję ML z benign na attack",
+        "Wiele różnych portów docelowych jednego hosta w ciągu minuty"
+      ],
+      "context_scope": "completed_minute_windows"
+    },
+    {
+      "line": 69639,
+      "flow_id": "192.168.10.8-192.168.10.25-0-0-1",
+      "evaluation_label": "Infiltration - Portscan",
+      "model_prediction": "benign",
+      "attack_probability": 0.20831195240858283,
+      "model_threshold": 0.5,
+      "rule_prediction": "attack",
+      "final_prediction": "attack",
+      "decision": "alert",
+      "recommended_action": "review",
+      "decision_source": "rules",
+      "rules_changed_prediction": true,
+      "matched_rules": [
+        "K1"
+      ],
+      "candidate_families": [
+        "port_scanning"
+      ],
+      "rule_findings": [
+        {
+          "window_start": "2017-07-06 18:13",
+          "src_ip": "192.168.10.8",
+          "dst_ip": "192.168.10.25",
+          "rule": "K1",
+          "candidate_family": "port_scanning",
+          "reason": "Wiele różnych portów docelowych jednego hosta w ciągu minuty",
+          "evidence": {
+            "distinct_dst_ports": 918,
+            "flows": 1926
+          }
+        }
+      ],
+      "reasons": [
+        "Reguły zmieniły decyzję ML z benign na attack",
+        "Wiele różnych portów docelowych jednego hosta w ciągu minuty"
+      ],
+      "context_scope": "completed_minute_windows"
+    }
+  ],
+  "limitations": [
+    "Retrospective per-flow decisions use completed minute windows, not live detection.",
+    "Rule thresholds were selected after inspecting this dataset; hybrid results are exploratory.",
+    "All flows of the matching pair (K1) or TCP service (K2-K4) inherit the window finding, including benign flows.",
+    "No rule match means no evidence, not proof of benign traffic; rules-only metrics treat no match as no alarm.",
+    "An alert requests review and does not confirm an attack or block traffic."
+  ],
+  "model": "models\\selected_model.joblib"
+}

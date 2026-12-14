@@ -1,14 +1,20 @@
-"""Run the locally trained baseline on prepared JSONL flow records."""
+"""Run ML and behavior rules together on prepared JSONL flow records."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import joblib
 import numpy as np
 import orjson
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from backend.inference import BehaviorContext, decide
 
 
 def main() -> None:
@@ -18,7 +24,7 @@ def main() -> None:
     parser.add_argument(
         "--model", type=Path, default=Path("models/baseline.joblib")
     )
-    parser.add_argument("--limit", type=int, default=3)
+    parser.add_argument("--limit", type=int, default=3, help="Results to print; context uses the entire file")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
@@ -27,6 +33,7 @@ def main() -> None:
     artifact = joblib.load(args.model)
     pipeline = artifact["pipeline"]
     features = artifact["feature_names"]
+    context = BehaviorContext.from_jsonl(args.jsonl)
     with args.jsonl.open("rb") as source:
         for line_number, line in enumerate(source, start=1):
             if line_number > args.limit:
@@ -43,10 +50,7 @@ def main() -> None:
             result = {
                 "line": line_number,
                 "flow_id": record.get("flow_id"),
-                "model_prediction": (
-                    "attack" if probability >= 0.5 else "benign"
-                ),
-                "attack_probability": probability,
+                **decide(record, probability, context),
             }
             print(json.dumps(result, ensure_ascii=False))
 

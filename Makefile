@@ -1,8 +1,11 @@
 PYTHON ?= python
 
-.PHONY: check typecheck lint lint-errors pytype
+.PHONY: check test typecheck lint lint-errors pytype
 
-check: typecheck lint-errors
+check: test typecheck lint-errors
+
+test:
+	$(PYTHON) -m unittest discover -s tests -v
 
 typecheck:
 	$(PYTHON) -m mypy --strict backend
