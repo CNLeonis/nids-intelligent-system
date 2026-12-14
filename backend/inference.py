@@ -9,40 +9,16 @@ from typing import Any, Iterable, Mapping
 
 import orjson
 
-from backend.knowledge import BehaviorKnowledge, behavior_window_key
+from backend.knowledge import (
+    BehaviorKnowledge,
+    behavior_input_issues,
+    behavior_service,
+    behavior_window_key,
+)
 
 
 POLICY_VERSION = "stage5-v1"
 WindowKey = tuple[str, str, str]
-
-
-def _integer_in_range(value: Any, maximum: int) -> bool:
-    if isinstance(value, bool):
-        return False
-    if isinstance(value, str) and value.isdecimal():
-        value = int(value)
-    return isinstance(value, int) and 0 <= value <= maximum
-
-
-def _context_issues(record: Mapping[str, Any]) -> list[str]:
-    """Check only observable fields used by K1-K4, never historical labels."""
-    issues = []
-    if not _integer_in_range(record.get("dst_port"), 65535):
-        issues.append("invalid_dst_port")
-    if not _integer_in_range(record.get("protocol"), 255):
-        issues.append("invalid_protocol")
-    if record.get("protocol") in (6, "6"):
-        if record.get("dst_port") in (21, 22, "21", "22"):
-            if not _integer_in_range(record.get("src_port"), 65535):
-                issues.append("invalid_src_port")
-        if record.get("dst_port") in (80, "80"):
-            duration = record.get("flow_duration")
-            if (
-                not isinstance(duration, (int, float)) or isinstance(duration, bool)
-                or not math.isfinite(duration) or duration < 0
-            ):
-                issues.append("invalid_flow_duration")
-    return issues
 
 
 class BehaviorContext:
@@ -92,7 +68,7 @@ class BehaviorContext:
                 global_issues.add("unassigned_invalid_flow")
                 continue
             known_windows.add(key)
-            issues = _context_issues(record)
+            issues = behavior_input_issues(record)
             if issues:
                 invalid_windows[key] = sorted(set(invalid_windows.get(key, []) + issues))
                 continue
@@ -104,7 +80,7 @@ class BehaviorContext:
 
     def assess(self, record: Mapping[str, Any]) -> dict[str, Any]:
         """Distinguish no matching rule from missing or unfinished context."""
-        issues = self._global_issues + _context_issues(record)
+        issues = self._global_issues + behavior_input_issues(record)
         if not self.complete:
             issues.append("window_not_complete")
         try:
@@ -128,13 +104,11 @@ class BehaviorContext:
     def _matching(self, record: Mapping[str, Any]) -> list[dict[str, Any]]:
         """Apply K1 to the pair; apply K2-K4 only to the matching TCP service."""
         findings = self._findings.get(behavior_window_key(record), [])
+        protocol, destination_port = behavior_service(record)
         return [
             finding for finding in findings
             if finding["rule"] == "K1" or (
-                record.get("protocol") in (6, "6")
-                and record.get("dst_port") in (
-                    finding["dst_port"], str(finding["dst_port"])
-                )
+                protocol == 6 and destination_port == finding["dst_port"]
             )
         ]
 

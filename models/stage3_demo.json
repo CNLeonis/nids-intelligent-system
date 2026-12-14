@@ -1,0 +1,717 @@
+{
+  "scope": "synthetic complete-window examples, not ML performance measurements",
+  "representation": "IF-THEN K1-K4 with observable minute-window facts",
+  "examples": [
+    {
+      "rule_under_test": "K1",
+      "case": "below_threshold",
+      "description": "Jeden przepływ poniżej wymaganego progu",
+      "window_flow_count": 49,
+      "input_flow": {
+        "timestamp": "2026-12-14 10:00:00",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 40000,
+        "dst_port": 1000,
+        "protocol": 6,
+        "flow_duration": 1000
+      },
+      "model_score_source": "simulated_benign_score_0.1",
+      "result": {
+        "policy_version": "stage5-v1",
+        "model_prediction": "benign",
+        "attack_probability": 0.1,
+        "score_interpretation": "uncalibrated_model_score",
+        "model_threshold": 0.5,
+        "uncertainty_margin": 0.1,
+        "rule_prediction": "no_match",
+        "final_prediction": "benign",
+        "inference": {
+          "conclusion": "no_attack_indication",
+          "policy_rule": "D4",
+          "evidence_source": "none",
+          "requires_verification": false
+        },
+        "decision": "observe",
+        "priority": "low",
+        "recommended_action": "none",
+        "action_plan": [
+          "continue_observation"
+        ],
+        "action_execution": "recommendation_only",
+        "decision_source": "none",
+        "rules_changed_prediction": false,
+        "uncertainty": {
+          "flags": [],
+          "missing_features": [],
+          "model_issues": [],
+          "rule_context_issues": []
+        },
+        "reasoning_trace": [
+          {
+            "step": "model",
+            "available": true,
+            "attack_indicated": false
+          },
+          {
+            "step": "knowledge",
+            "status": "complete",
+            "rules": []
+          },
+          {
+            "step": "inference",
+            "policy_rule": "D4",
+            "conclusion": "no_attack_indication"
+          },
+          {
+            "step": "decision",
+            "action": "observe",
+            "priority": "low"
+          }
+        ],
+        "matched_rules": [],
+        "candidate_families": [],
+        "rule_findings": [],
+        "reasons": [
+          "Wynik ML poniżej progu; brak pasujących reguł"
+        ],
+        "context_scope": "completed_minute_windows"
+      }
+    },
+    {
+      "rule_under_test": "K1",
+      "case": "at_threshold",
+      "description": "Warunek reguły spełniony",
+      "window_flow_count": 50,
+      "input_flow": {
+        "timestamp": "2026-12-14 10:00:00",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 40000,
+        "dst_port": 1000,
+        "protocol": 6,
+        "flow_duration": 1000
+      },
+      "model_score_source": "simulated_benign_score_0.1",
+      "result": {
+        "policy_version": "stage5-v1",
+        "model_prediction": "benign",
+        "attack_probability": 0.1,
+        "score_interpretation": "uncalibrated_model_score",
+        "model_threshold": 0.5,
+        "uncertainty_margin": 0.1,
+        "rule_prediction": "attack",
+        "final_prediction": "attack",
+        "inference": {
+          "conclusion": "suspected_attack",
+          "policy_rule": "D2",
+          "evidence_source": "rules",
+          "requires_verification": true
+        },
+        "decision": "alert",
+        "priority": "high",
+        "recommended_action": "review",
+        "action_plan": [
+          "inspect_evidence",
+          "verify_attack",
+          "record_verdict"
+        ],
+        "action_execution": "recommendation_only",
+        "decision_source": "rules",
+        "rules_changed_prediction": true,
+        "uncertainty": {
+          "flags": [
+            "model_rule_conflict"
+          ],
+          "missing_features": [],
+          "model_issues": [],
+          "rule_context_issues": []
+        },
+        "reasoning_trace": [
+          {
+            "step": "model",
+            "available": true,
+            "attack_indicated": false
+          },
+          {
+            "step": "knowledge",
+            "status": "complete",
+            "rules": [
+              "K1"
+            ]
+          },
+          {
+            "step": "inference",
+            "policy_rule": "D2",
+            "conclusion": "suspected_attack"
+          },
+          {
+            "step": "decision",
+            "action": "alert",
+            "priority": "high"
+          }
+        ],
+        "matched_rules": [
+          "K1"
+        ],
+        "candidate_families": [
+          "port_scanning"
+        ],
+        "rule_findings": [
+          {
+            "window_start": "2026-12-14 10:00",
+            "src_ip": "10.0.0.1",
+            "dst_ip": "10.0.0.2",
+            "rule": "K1",
+            "candidate_family": "port_scanning",
+            "reason": "Wiele różnych portów docelowych jednego hosta w ciągu minuty",
+            "evidence": {
+              "distinct_dst_ports": 50,
+              "flows": 50
+            }
+          }
+        ],
+        "reasons": [
+          "Reguły zmieniły decyzję ML z benign na attack",
+          "Wiele różnych portów docelowych jednego hosta w ciągu minuty",
+          "Model wskazuje benign, a reguła wskazuje podejrzenie ataku"
+        ],
+        "context_scope": "completed_minute_windows"
+      }
+    },
+    {
+      "rule_under_test": "K2",
+      "case": "below_threshold",
+      "description": "Jeden przepływ poniżej wymaganego progu",
+      "window_flow_count": 19,
+      "input_flow": {
+        "timestamp": "2026-12-14 10:00:00",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 40000,
+        "dst_port": 22,
+        "protocol": 6,
+        "flow_duration": 1000
+      },
+      "model_score_source": "simulated_benign_score_0.1",
+      "result": {
+        "policy_version": "stage5-v1",
+        "model_prediction": "benign",
+        "attack_probability": 0.1,
+        "score_interpretation": "uncalibrated_model_score",
+        "model_threshold": 0.5,
+        "uncertainty_margin": 0.1,
+        "rule_prediction": "no_match",
+        "final_prediction": "benign",
+        "inference": {
+          "conclusion": "no_attack_indication",
+          "policy_rule": "D4",
+          "evidence_source": "none",
+          "requires_verification": false
+        },
+        "decision": "observe",
+        "priority": "low",
+        "recommended_action": "none",
+        "action_plan": [
+          "continue_observation"
+        ],
+        "action_execution": "recommendation_only",
+        "decision_source": "none",
+        "rules_changed_prediction": false,
+        "uncertainty": {
+          "flags": [],
+          "missing_features": [],
+          "model_issues": [],
+          "rule_context_issues": []
+        },
+        "reasoning_trace": [
+          {
+            "step": "model",
+            "available": true,
+            "attack_indicated": false
+          },
+          {
+            "step": "knowledge",
+            "status": "complete",
+            "rules": []
+          },
+          {
+            "step": "inference",
+            "policy_rule": "D4",
+            "conclusion": "no_attack_indication"
+          },
+          {
+            "step": "decision",
+            "action": "observe",
+            "priority": "low"
+          }
+        ],
+        "matched_rules": [],
+        "candidate_families": [],
+        "rule_findings": [],
+        "reasons": [
+          "Wynik ML poniżej progu; brak pasujących reguł"
+        ],
+        "context_scope": "completed_minute_windows"
+      }
+    },
+    {
+      "rule_under_test": "K2",
+      "case": "at_threshold",
+      "description": "Warunek reguły spełniony",
+      "window_flow_count": 20,
+      "input_flow": {
+        "timestamp": "2026-12-14 10:00:00",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 40000,
+        "dst_port": 22,
+        "protocol": 6,
+        "flow_duration": 1000
+      },
+      "model_score_source": "simulated_benign_score_0.1",
+      "result": {
+        "policy_version": "stage5-v1",
+        "model_prediction": "benign",
+        "attack_probability": 0.1,
+        "score_interpretation": "uncalibrated_model_score",
+        "model_threshold": 0.5,
+        "uncertainty_margin": 0.1,
+        "rule_prediction": "attack",
+        "final_prediction": "attack",
+        "inference": {
+          "conclusion": "suspected_attack",
+          "policy_rule": "D2",
+          "evidence_source": "rules",
+          "requires_verification": true
+        },
+        "decision": "alert",
+        "priority": "high",
+        "recommended_action": "review",
+        "action_plan": [
+          "inspect_evidence",
+          "verify_attack",
+          "record_verdict"
+        ],
+        "action_execution": "recommendation_only",
+        "decision_source": "rules",
+        "rules_changed_prediction": true,
+        "uncertainty": {
+          "flags": [
+            "model_rule_conflict"
+          ],
+          "missing_features": [],
+          "model_issues": [],
+          "rule_context_issues": []
+        },
+        "reasoning_trace": [
+          {
+            "step": "model",
+            "available": true,
+            "attack_indicated": false
+          },
+          {
+            "step": "knowledge",
+            "status": "complete",
+            "rules": [
+              "K2"
+            ]
+          },
+          {
+            "step": "inference",
+            "policy_rule": "D2",
+            "conclusion": "suspected_attack"
+          },
+          {
+            "step": "decision",
+            "action": "alert",
+            "priority": "high"
+          }
+        ],
+        "matched_rules": [
+          "K2"
+        ],
+        "candidate_families": [
+          "brute_force"
+        ],
+        "rule_findings": [
+          {
+            "window_start": "2026-12-14 10:00",
+            "src_ip": "10.0.0.1",
+            "dst_ip": "10.0.0.2",
+            "rule": "K2",
+            "candidate_family": "brute_force",
+            "dst_port": 22,
+            "reason": "Wiele połączeń do usługi logowania z różnych portów źródłowych; możliwy brute force",
+            "evidence": {
+              "connections": 20,
+              "distinct_src_ports": 10
+            }
+          }
+        ],
+        "reasons": [
+          "Reguły zmieniły decyzję ML z benign na attack",
+          "Wiele połączeń do usługi logowania z różnych portów źródłowych; możliwy brute force",
+          "Model wskazuje benign, a reguła wskazuje podejrzenie ataku"
+        ],
+        "context_scope": "completed_minute_windows"
+      }
+    },
+    {
+      "rule_under_test": "K3",
+      "case": "below_threshold",
+      "description": "Jeden przepływ poniżej wymaganego progu",
+      "window_flow_count": 499,
+      "input_flow": {
+        "timestamp": "2026-12-14 10:00:00",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 40000,
+        "dst_port": 80,
+        "protocol": 6,
+        "flow_duration": 1000
+      },
+      "model_score_source": "simulated_benign_score_0.1",
+      "result": {
+        "policy_version": "stage5-v1",
+        "model_prediction": "benign",
+        "attack_probability": 0.1,
+        "score_interpretation": "uncalibrated_model_score",
+        "model_threshold": 0.5,
+        "uncertainty_margin": 0.1,
+        "rule_prediction": "no_match",
+        "final_prediction": "benign",
+        "inference": {
+          "conclusion": "no_attack_indication",
+          "policy_rule": "D4",
+          "evidence_source": "none",
+          "requires_verification": false
+        },
+        "decision": "observe",
+        "priority": "low",
+        "recommended_action": "none",
+        "action_plan": [
+          "continue_observation"
+        ],
+        "action_execution": "recommendation_only",
+        "decision_source": "none",
+        "rules_changed_prediction": false,
+        "uncertainty": {
+          "flags": [],
+          "missing_features": [],
+          "model_issues": [],
+          "rule_context_issues": []
+        },
+        "reasoning_trace": [
+          {
+            "step": "model",
+            "available": true,
+            "attack_indicated": false
+          },
+          {
+            "step": "knowledge",
+            "status": "complete",
+            "rules": []
+          },
+          {
+            "step": "inference",
+            "policy_rule": "D4",
+            "conclusion": "no_attack_indication"
+          },
+          {
+            "step": "decision",
+            "action": "observe",
+            "priority": "low"
+          }
+        ],
+        "matched_rules": [],
+        "candidate_families": [],
+        "rule_findings": [],
+        "reasons": [
+          "Wynik ML poniżej progu; brak pasujących reguł"
+        ],
+        "context_scope": "completed_minute_windows"
+      }
+    },
+    {
+      "rule_under_test": "K3",
+      "case": "at_threshold",
+      "description": "Warunek reguły spełniony",
+      "window_flow_count": 500,
+      "input_flow": {
+        "timestamp": "2026-12-14 10:00:00",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 40000,
+        "dst_port": 80,
+        "protocol": 6,
+        "flow_duration": 1000
+      },
+      "model_score_source": "simulated_benign_score_0.1",
+      "result": {
+        "policy_version": "stage5-v1",
+        "model_prediction": "benign",
+        "attack_probability": 0.1,
+        "score_interpretation": "uncalibrated_model_score",
+        "model_threshold": 0.5,
+        "uncertainty_margin": 0.1,
+        "rule_prediction": "attack",
+        "final_prediction": "attack",
+        "inference": {
+          "conclusion": "suspected_attack",
+          "policy_rule": "D2",
+          "evidence_source": "rules",
+          "requires_verification": true
+        },
+        "decision": "alert",
+        "priority": "high",
+        "recommended_action": "review",
+        "action_plan": [
+          "inspect_evidence",
+          "verify_attack",
+          "record_verdict"
+        ],
+        "action_execution": "recommendation_only",
+        "decision_source": "rules",
+        "rules_changed_prediction": true,
+        "uncertainty": {
+          "flags": [
+            "model_rule_conflict"
+          ],
+          "missing_features": [],
+          "model_issues": [],
+          "rule_context_issues": []
+        },
+        "reasoning_trace": [
+          {
+            "step": "model",
+            "available": true,
+            "attack_indicated": false
+          },
+          {
+            "step": "knowledge",
+            "status": "complete",
+            "rules": [
+              "K3"
+            ]
+          },
+          {
+            "step": "inference",
+            "policy_rule": "D2",
+            "conclusion": "suspected_attack"
+          },
+          {
+            "step": "decision",
+            "action": "alert",
+            "priority": "high"
+          }
+        ],
+        "matched_rules": [
+          "K3"
+        ],
+        "candidate_families": [
+          "denial_of_service"
+        ],
+        "rule_findings": [
+          {
+            "window_start": "2026-12-14 10:00",
+            "src_ip": "10.0.0.1",
+            "dst_ip": "10.0.0.2",
+            "rule": "K3",
+            "candidate_family": "denial_of_service",
+            "dst_port": 80,
+            "reason": "Bardzo duża liczba połączeń HTTP z jednego źródła w ciągu minuty; możliwy DoS",
+            "evidence": {
+              "connections": 500
+            }
+          }
+        ],
+        "reasons": [
+          "Reguły zmieniły decyzję ML z benign na attack",
+          "Bardzo duża liczba połączeń HTTP z jednego źródła w ciągu minuty; możliwy DoS",
+          "Model wskazuje benign, a reguła wskazuje podejrzenie ataku"
+        ],
+        "context_scope": "completed_minute_windows"
+      }
+    },
+    {
+      "rule_under_test": "K4",
+      "case": "below_threshold",
+      "description": "Jeden przepływ poniżej wymaganego progu",
+      "window_flow_count": 29,
+      "input_flow": {
+        "timestamp": "2026-12-14 10:00:00",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 40000,
+        "dst_port": 80,
+        "protocol": 6,
+        "flow_duration": 30000000
+      },
+      "model_score_source": "simulated_benign_score_0.1",
+      "result": {
+        "policy_version": "stage5-v1",
+        "model_prediction": "benign",
+        "attack_probability": 0.1,
+        "score_interpretation": "uncalibrated_model_score",
+        "model_threshold": 0.5,
+        "uncertainty_margin": 0.1,
+        "rule_prediction": "no_match",
+        "final_prediction": "benign",
+        "inference": {
+          "conclusion": "no_attack_indication",
+          "policy_rule": "D4",
+          "evidence_source": "none",
+          "requires_verification": false
+        },
+        "decision": "observe",
+        "priority": "low",
+        "recommended_action": "none",
+        "action_plan": [
+          "continue_observation"
+        ],
+        "action_execution": "recommendation_only",
+        "decision_source": "none",
+        "rules_changed_prediction": false,
+        "uncertainty": {
+          "flags": [],
+          "missing_features": [],
+          "model_issues": [],
+          "rule_context_issues": []
+        },
+        "reasoning_trace": [
+          {
+            "step": "model",
+            "available": true,
+            "attack_indicated": false
+          },
+          {
+            "step": "knowledge",
+            "status": "complete",
+            "rules": []
+          },
+          {
+            "step": "inference",
+            "policy_rule": "D4",
+            "conclusion": "no_attack_indication"
+          },
+          {
+            "step": "decision",
+            "action": "observe",
+            "priority": "low"
+          }
+        ],
+        "matched_rules": [],
+        "candidate_families": [],
+        "rule_findings": [],
+        "reasons": [
+          "Wynik ML poniżej progu; brak pasujących reguł"
+        ],
+        "context_scope": "completed_minute_windows"
+      }
+    },
+    {
+      "rule_under_test": "K4",
+      "case": "at_threshold",
+      "description": "Warunek reguły spełniony",
+      "window_flow_count": 30,
+      "input_flow": {
+        "timestamp": "2026-12-14 10:00:00",
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+        "src_port": 40000,
+        "dst_port": 80,
+        "protocol": 6,
+        "flow_duration": 30000000
+      },
+      "model_score_source": "simulated_benign_score_0.1",
+      "result": {
+        "policy_version": "stage5-v1",
+        "model_prediction": "benign",
+        "attack_probability": 0.1,
+        "score_interpretation": "uncalibrated_model_score",
+        "model_threshold": 0.5,
+        "uncertainty_margin": 0.1,
+        "rule_prediction": "attack",
+        "final_prediction": "attack",
+        "inference": {
+          "conclusion": "suspected_attack",
+          "policy_rule": "D2",
+          "evidence_source": "rules",
+          "requires_verification": true
+        },
+        "decision": "alert",
+        "priority": "high",
+        "recommended_action": "review",
+        "action_plan": [
+          "inspect_evidence",
+          "verify_attack",
+          "record_verdict"
+        ],
+        "action_execution": "recommendation_only",
+        "decision_source": "rules",
+        "rules_changed_prediction": true,
+        "uncertainty": {
+          "flags": [
+            "model_rule_conflict"
+          ],
+          "missing_features": [],
+          "model_issues": [],
+          "rule_context_issues": []
+        },
+        "reasoning_trace": [
+          {
+            "step": "model",
+            "available": true,
+            "attack_indicated": false
+          },
+          {
+            "step": "knowledge",
+            "status": "complete",
+            "rules": [
+              "K4"
+            ]
+          },
+          {
+            "step": "inference",
+            "policy_rule": "D2",
+            "conclusion": "suspected_attack"
+          },
+          {
+            "step": "decision",
+            "action": "alert",
+            "priority": "high"
+          }
+        ],
+        "matched_rules": [
+          "K4"
+        ],
+        "candidate_families": [
+          "slow_http_denial_of_service"
+        ],
+        "rule_findings": [
+          {
+            "window_start": "2026-12-14 10:00",
+            "src_ip": "10.0.0.1",
+            "dst_ip": "10.0.0.2",
+            "rule": "K4",
+            "candidate_family": "slow_http_denial_of_service",
+            "dst_port": 80,
+            "reason": "Wiele długotrwałych połączeń HTTP z jednego źródła; możliwy powolny DoS",
+            "evidence": {
+              "connections": 30,
+              "long_connections": 30,
+              "minimum_duration_us": 30000000
+            }
+          }
+        ],
+        "reasons": [
+          "Reguły zmieniły decyzję ML z benign na attack",
+          "Wiele długotrwałych połączeń HTTP z jednego źródła; możliwy powolny DoS",
+          "Model wskazuje benign, a reguła wskazuje podejrzenie ataku"
+        ],
+        "context_scope": "completed_minute_windows"
+      }
+    }
+  ]
+}

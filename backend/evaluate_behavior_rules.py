@@ -7,6 +7,7 @@ Run: python -m backend.evaluate_behavior_rules
 
 from __future__ import annotations
 
+import argparse
 import json
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -23,6 +24,7 @@ from backend.knowledge import (
     SLOW_HTTP_DURATION_US,
     SLOW_HTTP_LONG_CONNECTIONS,
     BehaviorKnowledge,
+    behavior_service,
 )
 
 
@@ -53,8 +55,8 @@ def evaluate_day(path: Path) -> dict[str, Any]:
             label = str(record["evaluation_label"])
             total_labels[label] += 1
             pair_labels[key][label] += 1
-            port = int(record["dst_port"])
-            if port in (21, 22, 80):
+            protocol, port = behavior_service(record)
+            if protocol == 6 and port is not None and port in (21, 22, 80):
                 service_labels[(*key, port)][label] += 1
             timestamp = str(record["timestamp"])
             if previous_timestamp and timestamp < previous_timestamp:
@@ -119,13 +121,20 @@ def evaluate_day(path: Path) -> dict[str, Any]:
 
 def main() -> None:
     """Write reproducible descriptive results for all five days."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    args = parser.parse_args()
+    paths = sorted(args.data_dir.glob("*.jsonl"))
+    if {path.stem for path in paths} != {"monday", "tuesday", "wednesday", "thursday", "friday"}:
+        parser.error("Expected all five prepared daily files")
     days = []
-    for path in sorted(DATA.glob("*.jsonl")):
+    for path in paths:
         result = evaluate_day(path)
         days.append(result)
         print(path.stem, json.dumps(result["rules"], ensure_ascii=False), flush=True)
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
         json.dumps(
             {
                 "scope": "exploratory_complete_windows_same_dataset_used_to_select_thresholds",
@@ -146,7 +155,7 @@ def main() -> None:
         ),
         encoding="utf-8",
     )
-    print(OUTPUT)
+    print(args.output)
 
 
 if __name__ == "__main__":

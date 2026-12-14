@@ -6,4 +6,6 @@ Etap 1 — problem, otoczenie, wejścia i wyjścia, architektura oraz kryteria d
 
 Etap 2 — źródła, przetwarzanie, interpretacja danych i ograniczenia percepcji: [STAGE2.md](STAGE2.md).
 
+Etap 3 — wiedza domenowa, model pojęciowy, reguły i wykorzystanie wiedzy: [STAGE3.md](STAGE3.md).
+
 Etap 5 — implementacja, wymagania i uruchomienie: [STAGE5.md](STAGE5.md).

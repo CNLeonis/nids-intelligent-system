@@ -11,7 +11,7 @@ import json
 import math
 import sys
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from io import TextIOWrapper
 from pathlib import Path
 from typing import Any, Iterator, Mapping
@@ -42,7 +42,7 @@ class _HostWindow:
     services: dict[int, _ServiceWindow] = field(default_factory=dict)
 
 
-def _port(value: Any) -> int | None:
+def _integer(value: Any, maximum: int) -> int | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, int):
@@ -51,7 +51,33 @@ def _port(value: Any) -> int | None:
         number = int(value)
     else:
         return None
-    return number if 0 <= number <= 65535 else None
+    return number if 0 <= number <= maximum else None
+
+
+def behavior_service(record: Mapping[str, Any]) -> tuple[int | None, int | None]:
+    """Normalize protocol and destination port for aggregation and matching."""
+    return _integer(record.get("protocol"), 255), _integer(record.get("dst_port"), 65535)
+
+
+def behavior_input_issues(record: Mapping[str, Any]) -> list[str]:
+    """Share K1-K4 input requirements with the hybrid inference adapter."""
+    protocol, destination_port = behavior_service(record)
+    issues = []
+    if destination_port is None:
+        issues.append("invalid_dst_port")
+    if protocol is None:
+        issues.append("invalid_protocol")
+    if protocol == 6 and destination_port in (21, 22):
+        if _integer(record.get("src_port"), 65535) is None:
+            issues.append("invalid_src_port")
+    if protocol == 6 and destination_port == 80:
+        duration = record.get("flow_duration")
+        if (
+            not isinstance(duration, (int, float)) or isinstance(duration, bool)
+            or not math.isfinite(duration) or duration < 0
+        ):
+            issues.append("invalid_flow_duration")
+    return issues
 
 
 def behavior_window_key(record: Mapping[str, Any]) -> tuple[str, str, str]:
@@ -66,9 +92,14 @@ def behavior_window_key(record: Mapping[str, Any]) -> tuple[str, str, str]:
     if not isinstance(target, str) or not target:
         raise ValueError("Missing or invalid dst_ip")
     try:
-        minute = datetime.fromisoformat(timestamp).strftime("%Y-%m-%d %H:%M")
+        moment = datetime.fromisoformat(timestamp)
     except ValueError as error:
         raise ValueError("Invalid timestamp") from error
+    if moment.tzinfo is None:
+        # Dataset timestamps have no zone. Never invent one or merge them with UTC.
+        minute = moment.strftime("%Y-%m-%d %H:%M")
+    else:
+        minute = moment.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M+00:00")
     return minute, source, target
 
 
@@ -86,24 +117,28 @@ class BehaviorKnowledge:
 
     def add_flow(self, record: Mapping[str, Any]) -> tuple[str, str, str]:
         """Collect only observable metadata needed by behavior rules."""
+        if not isinstance(record, Mapping):
+            raise ValueError("Every flow must be an object")
         key = behavior_window_key(record)
-        destination_port = _port(record.get("dst_port"))
-        if destination_port is None:
-            raise ValueError("Missing or invalid dst_port")
+        issues = behavior_input_issues(record)
+        if issues:
+            raise ValueError("Invalid behavior input: " + ", ".join(issues))
+        protocol, destination_port = behavior_service(record)
+        assert destination_port is not None
         window = self._windows.get(key)
         if window is None:
             window = _HostWindow()
             self._windows[key] = window
         window.flows += 1
         window.destination_ports.add(destination_port)
-        if record.get("protocol") in (6, "6") and destination_port in (21, 22, 80):
+        if protocol == 6 and destination_port in (21, 22, 80):
             service = window.services.get(destination_port)
             if service is None:
                 service = _ServiceWindow()
                 window.services[destination_port] = service
             service.connections += 1
             if destination_port in (21, 22):
-                source_port = _port(record.get("src_port"))
+                source_port = _integer(record.get("src_port"), 65535)
                 if source_port is not None:
                     service.source_ports.add(source_port)
             if destination_port == 80:
