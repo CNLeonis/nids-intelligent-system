@@ -29,6 +29,8 @@ def context_for(records: list[dict[str, object]]) -> BehaviorContext:
 class ScoreModel:
     """Deterministic model double: the first feature is its attack score."""
 
+    classes_ = np.array([0, 1])
+
     def predict_proba(self, vectors: np.ndarray) -> np.ndarray:
         return np.column_stack((1 - vectors[:, 0], vectors[:, 0]))
 

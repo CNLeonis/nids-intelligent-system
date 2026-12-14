@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any
 
 import joblib
-import numpy as np
 import orjson
 from sklearn.metrics import (
     accuracy_score,
@@ -24,7 +23,8 @@ from sklearn.metrics import (
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend.inference import BehaviorContext, decide
+from backend.inference import POLICY_VERSION, BehaviorContext
+from backend.prediction import predict_records
 
 
 def metrics(truth: list[int], predicted: list[int]) -> dict[str, Any]:
@@ -47,8 +47,6 @@ def evaluate_day(
     """Score the same flows with ML, rules and ML OR rules after window completion."""
     if batch_size < 1:
         raise ValueError("Batch size must be positive")
-    pipeline = artifact["pipeline"]
-    features = artifact["feature_names"]
     context = BehaviorContext.from_jsonl(path)
     truth: list[int] = []
     predictions: dict[str, list[int]] = {name: [] for name in ("ml", "rules", "hybrid")}
@@ -61,19 +59,19 @@ def evaluate_day(
     })
     sources: Counter[str] = Counter()
     rules: Counter[str] = Counter()
+    actions: Counter[str] = Counter()
+    uncertainty_flags: Counter[str] = Counter()
+    policy_rules: Counter[str] = Counter()
+    unresolved: dict[str, int] = {name: 0 for name in predictions}
+    review_by_label: Counter[str] = Counter()
     changed_examples: list[dict[str, Any]] = []
     batch: list[tuple[int, dict[str, Any]]] = []
 
     def flush_batch() -> None:
         if not batch:
             return
-        vectors = np.array([
-            [np.nan if record.get(name) is None else float(record[name]) for name in features]
-            for _, record in batch
-        ], dtype=np.float64)
-        probabilities = pipeline.predict_proba(vectors)[:, 1]
-        for (line_number, record), probability in zip(batch, probabilities):
-            result = decide(record, float(probability), context)
+        results = predict_records([record for _, record in batch], artifact, context)
+        for (line_number, record), result in zip(batch, results):
             # Historical truth is read only after inference has completed.
             label = str(record["evaluation_label"])
             target = int(label != "BENIGN")
@@ -83,6 +81,9 @@ def evaluate_day(
                 "rules": int(result["rule_prediction"] == "attack"),
                 "hybrid": int(result["final_prediction"] == "attack"),
             }
+            unresolved["ml"] += int(result["model_prediction"] == "unavailable")
+            unresolved["rules"] += int(result["rule_prediction"] == "unavailable")
+            unresolved["hybrid"] += int(result["final_prediction"] == "inconclusive")
             for name, decision in decisions.items():
                 predictions[name].append(decision)
                 counts = by_label[name][label]
@@ -95,6 +96,11 @@ def evaluate_day(
                     counts["false_alarms"] += 1
             sources[result["decision_source"]] += 1
             rules.update(result["matched_rules"])
+            actions[result["decision"]] += 1
+            policy_rules[result["inference"]["policy_rule"]] += 1
+            uncertainty_flags.update(result["uncertainty"]["flags"])
+            if result["decision"] == "review":
+                review_by_label[label] += 1
             if result["rules_changed_prediction"]:
                 effects["changed_predictions"] += 1
                 effects["additional_detected_attacks" if target else "additional_false_alarms"] += 1
@@ -118,6 +124,8 @@ def evaluate_day(
     comparison = {
         name: {
             "metrics": metrics(truth, predicted),
+            "unresolved_count": unresolved[name],
+            "resolved_fraction": (len(truth) - unresolved[name]) / len(truth),
             "by_evaluation_label": {
                 label: dict(counts) for label, counts in sorted(by_label[name].items())
             },
@@ -127,12 +135,18 @@ def evaluate_day(
     return {
         "day": path.stem,
         "row_count": len(truth),
+        "policy_version": POLICY_VERSION,
         "decision_policy": "attack if ML probability >= 0.5 OR a behavior rule matches",
         "metrics_scope": "hybrid",
+        "binary_metric_definition": "attack indication versus no attack indication; review/unavailable counts as no alert, never as a confirmed benign verdict",
         **comparison["hybrid"],
         "comparison": comparison,
         "rule_effect": dict(effects),
         "decision_sources": dict(sorted(sources.items())),
+        "decision_counts": dict(sorted(actions.items())),
+        "policy_rule_counts": dict(sorted(policy_rules.items())),
+        "uncertainty_counts": dict(sorted(uncertainty_flags.items())),
+        "review_by_evaluation_label": dict(sorted(review_by_label.items())),
         "matched_flows_by_rule": dict(sorted(rules.items())),
         "changed_examples": changed_examples,
         "limitations": [
