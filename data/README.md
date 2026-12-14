@@ -33,6 +33,20 @@ python backend/data_ingestion.py data/raw/CICIDS2017_improved/tuesday.csv --labe
 
 Surowe archiwum, CSV i JSONL są wykluczone z Git ze względu na rozmiar. Nie dodawać tych plików do commitów.
 
+## Kontrola jakości eksportu
+
+Eksport odrzuca niejednoznaczne nagłówki i źródło zmienione od audytu.
+W trybie `--attempted-as-benign` brakujące lub niefinitywne Attempted Category
+oraz brak etykiety źródłowej powodują błąd. Wynik jest publikowany dopiero po
+udanym przetworzeniu, bez pozostawiania częściowego JSONL. Źródło, raport
+i JSONL muszą wskazywać różne pliki.
+
+Pominięte wiersze oznaczają niepełny kontekst dla reguł; przy dalszej predykcji
+takiego pliku należy użyć `--incomplete-context`. Szczegółową interpretację
+pól i ograniczenia opisuje [STAGE2.md](../STAGE2.md). Sprawdzenie zgodności
+pierwszych 1000 rekordów każdego dnia i pełnych sum SHA-256 CSV można odtworzyć
+przez `python -m backend.verify_perception`.
+
 ## Cytowanie
 
 L. Liu, G. Engelen, T. Lynar, D. Essam, W. Joosen, “Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018,” 2022 IEEE Conference on Communications and Network Security, s. 254–262.

@@ -7,6 +7,6 @@ venv/
 node_modules/
 data/raw/*.zip
 data/raw/**/*.csv
-data/processed/*.jsonl
-data/audit/*.json
+data/processed/**/*.jsonl
+data/audit/**/*.json
 docs

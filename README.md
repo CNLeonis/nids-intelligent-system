@@ -4,4 +4,6 @@ Przedmiot: Modelowanie systemów inteligentnych
 
 Etap 1 — problem, otoczenie, wejścia i wyjścia, architektura oraz kryteria działania: [STAGE1.md](STAGE1.md).
 
+Etap 2 — źródła, przetwarzanie, interpretacja danych i ograniczenia percepcji: [STAGE2.md](STAGE2.md).
+
 Etap 5 — implementacja, wymagania i uruchomienie: [STAGE5.md](STAGE5.md).

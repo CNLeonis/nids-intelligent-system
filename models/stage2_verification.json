@@ -1,0 +1,86 @@
+{
+  "scope": "Full raw CSV fingerprints compared with existing audits; first 1000 rows of each day re-audited and re-exported. This does not revalidate every processed row.",
+  "days": [
+    {
+      "day": "monday",
+      "source_sha256": "51fe5dc962626efb4ae70dce0303072fb780da0932822b651202ee9c2fbc1aff",
+      "matches_existing_audit": true,
+      "historical_row_count": 371624,
+      "checked_prefix_rows": 1000,
+      "matches_existing_processed_prefix": true,
+      "columns": 91,
+      "candidate_features": 83,
+      "processing": {
+        "written_rows": 1000,
+        "skipped_malformed_rows": 0,
+        "nonfinite_values_written_as_null": 0,
+        "attempted_relabelled_rows": 0
+      }
+    },
+    {
+      "day": "tuesday",
+      "source_sha256": "e2a0a5b631dfc6b455cc9f9a88b944110637d70a7f74171473925f76f38b6b0c",
+      "matches_existing_audit": true,
+      "historical_row_count": 322078,
+      "checked_prefix_rows": 1000,
+      "matches_existing_processed_prefix": true,
+      "columns": 91,
+      "candidate_features": 83,
+      "processing": {
+        "written_rows": 1000,
+        "skipped_malformed_rows": 0,
+        "nonfinite_values_written_as_null": 0,
+        "attempted_relabelled_rows": 0
+      }
+    },
+    {
+      "day": "wednesday",
+      "source_sha256": "bf46c5f3c792e8817381f724511229569606918eaf07ac986d7a2592b6341bc2",
+      "matches_existing_audit": true,
+      "historical_row_count": 496641,
+      "checked_prefix_rows": 1000,
+      "matches_existing_processed_prefix": true,
+      "columns": 91,
+      "candidate_features": 83,
+      "processing": {
+        "written_rows": 1000,
+        "skipped_malformed_rows": 0,
+        "nonfinite_values_written_as_null": 0,
+        "attempted_relabelled_rows": 0
+      }
+    },
+    {
+      "day": "thursday",
+      "source_sha256": "78a4d11eaf473d099e30e71ddb01e0f38218e844c0a9cdd36602145d674af482",
+      "matches_existing_audit": true,
+      "historical_row_count": 362076,
+      "checked_prefix_rows": 1000,
+      "matches_existing_processed_prefix": true,
+      "columns": 91,
+      "candidate_features": 83,
+      "processing": {
+        "written_rows": 1000,
+        "skipped_malformed_rows": 0,
+        "nonfinite_values_written_as_null": 0,
+        "attempted_relabelled_rows": 0
+      }
+    },
+    {
+      "day": "friday",
+      "source_sha256": "ebd499e6f23bd59f9cb81bec28178491b02b925fa5640a24215c9437d79482d0",
+      "matches_existing_audit": true,
+      "historical_row_count": 547557,
+      "checked_prefix_rows": 1000,
+      "matches_existing_processed_prefix": true,
+      "columns": 91,
+      "candidate_features": 83,
+      "processing": {
+        "written_rows": 1000,
+        "skipped_malformed_rows": 0,
+        "nonfinite_values_written_as_null": 0,
+        "attempted_relabelled_rows": 0
+      }
+    }
+  ],
+  "checked_rows_total": 5000
+}

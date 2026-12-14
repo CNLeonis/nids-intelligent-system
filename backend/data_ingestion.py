@@ -15,10 +15,10 @@ import re
 import sqlite3
 import tempfile
 from collections import Counter
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import IO, Any, Iterator
 
 
 METADATA_COLUMNS = {
@@ -26,7 +26,7 @@ METADATA_COLUMNS = {
     "flow_id", "source_ip", "src_ip", "destination_ip", "dest_ip", "dst_ip",
     "timestamp", "source_port", "src_port", "destination_port", "dest_port",
 }
-LABEL_COLUMNS = {"label", "class", "attack", "target"}
+LABEL_COLUMNS = {"label", "class", "attack", "target", "evaluation_label"}
 NONFINITE = {
     "nan", "+nan", "-nan", "inf", "+inf", "-inf",
     "infinity", "+infinity", "-infinity",
@@ -63,6 +63,34 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _distinct_paths(paths: list[Path]) -> None:
+    """Reject output aliases, including existing hard links to the source."""
+    for index, path in enumerate(paths):
+        for previous in paths[:index]:
+            if path.resolve() == previous.resolve() or (
+                path.exists() and previous.exists() and path.samefile(previous)
+            ):
+                raise CsvIntakeError("Source CSV, audit report and processed output must use different files")
+
+
+@contextmanager
+def _atomic_text_output(destination: Path) -> Iterator[IO[str]]:
+    """Publish a complete file only; keep previous output on processing errors."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="", dir=destination.parent,
+            prefix=f".{destination.name}.", suffix=".tmp", delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            yield stream.file
+        temporary.replace(destination)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 @dataclass
@@ -132,6 +160,8 @@ def audit_csv(
                 raise CsvIntakeError(
                     "CSV file is empty and has no header."
                 ) from exc
+            if not raw_header:
+                raise CsvIntakeError("CSV header must contain at least one column")
 
             source_names = [item.strip() for item in raw_header]
             normalized_base = [normalize_column(item) for item in source_names]
@@ -147,12 +177,19 @@ def audit_csv(
             )
             normalized_seen: Counter[str] = Counter()
             normalized = []
+            reserved_names = set(normalized_base)
+            used_names: set[str] = set()
             for name in normalized_base:
                 normalized_seen[name] += 1
-                normalized.append(
-                    name if normalized_seen[name] == 1
-                    else f"{name}_{normalized_seen[name]}"
-                )
+                unique_name = name
+                suffix = normalized_seen[name]
+                if unique_name in used_names:
+                    unique_name = f"{name}_{suffix}"
+                    while unique_name in used_names or unique_name in reserved_names:
+                        suffix += 1
+                        unique_name = f"{name}_{suffix}"
+                normalized.append(unique_name)
+                used_names.add(unique_name)
             source_counts = Counter(source_names)
             duplicates = sorted(
                 name for name, count in source_counts.items() if count > 1
@@ -223,6 +260,8 @@ def audit_csv(
                         if connection.total_changes == before:
                             duplicate_rows += 1
 
+                        if len(row) != len(source_names):
+                            continue
                         for index, value in enumerate(row[:len(source_names)]):
                             value = value.strip()
                             if not value:
@@ -255,6 +294,8 @@ def audit_csv(
         normalized_name = normalized[index]
         if index == label_index:
             role = "label"
+        elif normalized_base[index] in LABEL_COLUMNS:
+            role = "reference_label"
         elif normalized_name in METADATA_COLUMNS:
             role = "metadata"
         else:
@@ -293,8 +334,8 @@ def audit_csv(
     if malformed:
         notes.append(
             "Rows with a cell count different from the header are counted "
-            "and excluded from per-column value totals beyond the "
-            "header width."
+            "but excluded from per-column types, value totals and label counts. "
+            "Their omission makes exported behavior windows incomplete."
         )
     return CsvAudit(
         str(path.resolve()),
@@ -327,10 +368,11 @@ def export_jsonl(
     """Write typed JSON Lines, preserving missing values as null."""
     path = Path(file_path)
     destination = Path(output_path)
-    if path.resolve() == destination.resolve():
-        raise CsvIntakeError(
-            "Processed output must not overwrite the source CSV."
-        )
+    _distinct_paths([path, destination])
+    if audit.duplicate_header_names or audit.normalized_name_collisions or audit.blank_header_columns:
+        raise CsvIntakeError("Ambiguous or blank column names: correct the source schema before export")
+    if _sha256(path) != audit.sha256:
+        raise CsvIntakeError("Source CSV changed since the audit; run the audit again")
     source_columns = audit.columns
     label_index = next(
         (
@@ -353,19 +395,15 @@ def export_jsonl(
             "The Attempted-to-Benign policy requires Label and "
             "Attempted Category columns."
         )
+    if attempted_as_benign and any(column.normalized_name == "evaluation_label" for column in source_columns):
+        raise CsvIntakeError("Generated evaluation_label must not overwrite a source column")
     with path.open("r", encoding="utf-8-sig", newline="") as stream:
-        sample = stream.read(65536)
-        stream.seek(0)
-        try:
-            delimiter = csv.Sniffer().sniff(
-                sample, delimiters=",;\t|"
-            ).delimiter
-        except csv.Error:
-            delimiter = ","
-        reader = csv.reader(stream, delimiter=delimiter, strict=True)
-        next(reader, None)
+        reader = csv.reader(stream, delimiter=audit.delimiter, strict=True)
+        header = next(reader, [])
+        if [name.strip() for name in header] != [column.source_name for column in source_columns]:
+            raise CsvIntakeError("Source header does not match the audit")
         written = skipped = nullified_nonfinite = attempted_relabelled = 0
-        with destination.open("w", encoding="utf-8", newline="") as out:
+        with _atomic_text_output(destination) as out:
             for row in reader:
                 if len(row) != len(source_columns):
                     skipped += 1
@@ -410,18 +448,20 @@ def export_jsonl(
                     assert attempted_index is not None
                     assert label_index is not None
                     attempted_value = row[attempted_index].strip()
-                    if attempted_value:
-                        try:
-                            is_attempted = float(attempted_value) != -1.0
-                        except ValueError as exc:
-                            raise CsvIntakeError(
-                                "Unrecognized Attempted Category value at "
-                                f"line {reader.line_num}: {attempted_value!r}"
-                            ) from exc
-                    else:
-                        is_attempted = False
+                    try:
+                        attempted_number = float(attempted_value)
+                    except ValueError as exc:
+                        raise CsvIntakeError(
+                            "Unrecognized Attempted Category value at "
+                            f"line {reader.line_num}: {attempted_value!r}"
+                        ) from exc
+                    if not math.isfinite(attempted_number):
+                        raise CsvIntakeError(f"Nonfinite Attempted Category at line {reader.line_num}")
+                    is_attempted = attempted_number != -1.0
                     label_name = source_columns[label_index].normalized_name
                     original_label = record[label_name]
+                    if not original_label:
+                        raise CsvIntakeError(f"Missing reference label at line {reader.line_num}")
                     record["evaluation_label"] = (
                         "BENIGN" if is_attempted else original_label
                     )
@@ -431,6 +471,8 @@ def export_jsonl(
                 )
                 out.write(rendered + "\n")
                 written += 1
+            if _sha256(path) != audit.sha256:
+                raise CsvIntakeError("Source CSV changed during export; output was not published")
     return {
         "written_rows": written,
         "skipped_malformed_rows": skipped,
@@ -463,6 +505,7 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
+        _distinct_paths([path for path in (args.csv_file, args.output, args.processed_output) if path is not None])
         audit = audit_csv(args.csv_file, args.label_column)
         report = audit.to_dict()
         if args.processed_output:
@@ -472,13 +515,14 @@ def main() -> int:
                 audit,
                 attempted_as_benign=args.attempted_as_benign,
             )
-    except CsvIntakeError as exc:
+        rendered = json.dumps(report, ensure_ascii=False, indent=2)
+        if args.output:
+            with _atomic_text_output(args.output) as destination:
+                destination.write(rendered + "\n")
+        else:
+            print(rendered)
+    except (CsvIntakeError, OSError, csv.Error, UnicodeError) as exc:
         parser.error(str(exc))
-    rendered = json.dumps(report, ensure_ascii=False, indent=2)
-    if args.output:
-        args.output.write_text(rendered + "\n", encoding="utf-8")
-    else:
-        print(rendered)
     return 0
 
 
