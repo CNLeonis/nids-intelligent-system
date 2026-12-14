@@ -1,5 +1,0 @@
-{"flow_id":"demo_valid","flow_duration":10,"total_fwd_packet":1,"total_bwd_packets":1,"packet_length_min":0,"packet_length_max":100,"attempted_category":"-1","evaluation_label":"BENIGN"}
-{"flow_id":"demo_k1","flow_duration":null,"total_fwd_packet":1,"total_bwd_packets":1,"packet_length_min":0,"packet_length_max":100,"attempted_category":"-1","evaluation_label":"BENIGN"}
-{"flow_id":"demo_k2","flow_duration":10,"total_fwd_packet":-1,"total_bwd_packets":1,"packet_length_min":0,"packet_length_max":100,"attempted_category":"-1","evaluation_label":"BENIGN"}
-{"flow_id":"demo_k3","flow_duration":10,"total_fwd_packet":1,"total_bwd_packets":1,"packet_length_min":200,"packet_length_max":100,"attempted_category":"-1","evaluation_label":"BENIGN"}
-{"flow_id":"demo_k4","flow_duration":10,"total_fwd_packet":1,"total_bwd_packets":1,"packet_length_min":0,"packet_length_max":100,"attempted_category":"1","evaluation_label":"Portscan"}

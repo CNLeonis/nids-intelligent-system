@@ -1,0 +1,358 @@
+{
+  "scope": "exploratory_complete_windows_same_dataset_used_to_select_thresholds",
+  "window_seconds": 60,
+  "thresholds": {
+    "K1_distinct_dst_ports": 50,
+    "K2_connections": 20,
+    "K2_distinct_src_ports": 10,
+    "K3_http_connections": 500,
+    "K4_long_connections": 30,
+    "K4_min_duration_us": 30000000,
+    "single_service_max_dst_ports": 3
+  },
+  "days": [
+    {
+      "day": "friday",
+      "flows": 547557,
+      "labels": {
+        "BENIGN": 292611,
+        "Botnet": 736,
+        "Portscan": 159066,
+        "DDoS": 95144
+      },
+      "timestamp_order_reversals": 248931,
+      "rules": {
+        "K1": {
+          "windows": 15,
+          "same_family_windows": 11,
+          "other_attack_windows": 0,
+          "benign_only_windows": 4,
+          "mixed_windows": 1,
+          "labels_in_matched_windows": {
+            "BENIGN": 432,
+            "Portscan": 158693
+          },
+          "example": {
+            "window_start": "2017-07-07 17:55",
+            "src_ip": "172.16.0.1",
+            "dst_ip": "192.168.10.50",
+            "dst_port": null,
+            "evidence": {
+              "distinct_dst_ports": 996,
+              "flows": 44556
+            },
+            "same_family_flows": 44556,
+            "historical_labels": {
+              "Portscan": 44556
+            }
+          }
+        },
+        "K2": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K3": {
+          "windows": 21,
+          "same_family_windows": 21,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {
+            "DDoS": 95144
+          },
+          "example": {
+            "window_start": "2017-07-07 19:06",
+            "src_ip": "172.16.0.1",
+            "dst_ip": "192.168.10.50",
+            "dst_port": 80,
+            "evidence": {
+              "connections": 5075
+            },
+            "same_family_flows": 5075,
+            "historical_labels": {
+              "DDoS": 5075
+            }
+          }
+        },
+        "K4": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        }
+      }
+    },
+    {
+      "day": "monday",
+      "flows": 371624,
+      "labels": {
+        "BENIGN": 371624
+      },
+      "timestamp_order_reversals": 174479,
+      "rules": {
+        "K1": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K2": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K3": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K4": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        }
+      }
+    },
+    {
+      "day": "thursday",
+      "flows": 362076,
+      "labels": {
+        "BENIGN": 290169,
+        "Web Attack - Brute Force": 73,
+        "Infiltration": 36,
+        "Infiltration - Portscan": 71767,
+        "Web Attack - XSS": 18,
+        "Web Attack - SQL Injection": 13
+      },
+      "timestamp_order_reversals": 165271,
+      "rules": {
+        "K1": {
+          "windows": 49,
+          "same_family_windows": 49,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {
+            "Infiltration - Portscan": 71307
+          },
+          "example": {
+            "window_start": "2017-07-06 18:10",
+            "src_ip": "192.168.10.8",
+            "dst_ip": "192.168.10.15",
+            "dst_port": null,
+            "evidence": {
+              "distinct_dst_ports": 1006,
+              "flows": 2025
+            },
+            "same_family_flows": 2025,
+            "historical_labels": {
+              "Infiltration - Portscan": 2025
+            }
+          }
+        },
+        "K2": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K3": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K4": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        }
+      }
+    },
+    {
+      "day": "tuesday",
+      "flows": 322078,
+      "labels": {
+        "BENIGN": 315145,
+        "FTP-Patator": 3972,
+        "SSH-Patator": 2961
+      },
+      "timestamp_order_reversals": 152339,
+      "rules": {
+        "K1": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K2": {
+          "windows": 123,
+          "same_family_windows": 123,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 7,
+          "labels_in_matched_windows": {
+            "FTP-Patator": 3958,
+            "BENIGN": 37,
+            "SSH-Patator": 2948
+          },
+          "example": {
+            "window_start": "2017-07-04 12:41",
+            "src_ip": "172.16.0.1",
+            "dst_ip": "192.168.10.50",
+            "dst_port": 21,
+            "evidence": {
+              "connections": 70,
+              "distinct_src_ports": 70
+            },
+            "same_family_flows": 70,
+            "historical_labels": {
+              "FTP-Patator": 70
+            }
+          }
+        },
+        "K3": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K4": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        }
+      }
+    },
+    {
+      "day": "wednesday",
+      "flows": 496641,
+      "labels": {
+        "BENIGN": 324996,
+        "DoS Slowloris": 3859,
+        "DoS Slowhttptest": 1740,
+        "DoS Hulk": 158468,
+        "DoS GoldenEye": 7567,
+        "Heartbleed": 11
+      },
+      "timestamp_order_reversals": 196756,
+      "rules": {
+        "K1": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K2": {
+          "windows": 0,
+          "same_family_windows": 0,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 0,
+          "labels_in_matched_windows": {},
+          "example": null
+        },
+        "K3": {
+          "windows": 29,
+          "same_family_windows": 29,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 19,
+          "labels_in_matched_windows": {
+            "DoS Slowhttptest": 1048,
+            "BENIGN": 3315,
+            "DoS Hulk": 158465,
+            "DoS GoldenEye": 7249
+          },
+          "example": {
+            "window_start": "2017-07-05 13:55",
+            "src_ip": "172.16.0.1",
+            "dst_ip": "192.168.10.50",
+            "dst_port": 80,
+            "evidence": {
+              "connections": 10112
+            },
+            "same_family_flows": 10112,
+            "historical_labels": {
+              "DoS Hulk": 10112
+            }
+          }
+        },
+        "K4": {
+          "windows": 23,
+          "same_family_windows": 23,
+          "other_attack_windows": 0,
+          "benign_only_windows": 0,
+          "mixed_windows": 23,
+          "labels_in_matched_windows": {
+            "DoS Slowloris": 3844,
+            "BENIGN": 2040,
+            "DoS Slowhttptest": 218
+          },
+          "example": {
+            "window_start": "2017-07-05 13:02",
+            "src_ip": "172.16.0.1",
+            "dst_ip": "192.168.10.50",
+            "dst_port": 80,
+            "evidence": {
+              "connections": 345,
+              "long_connections": 248,
+              "minimum_duration_us": 30000000
+            },
+            "same_family_flows": 284,
+            "historical_labels": {
+              "DoS Slowloris": 284,
+              "BENIGN": 61
+            }
+          }
+        }
+      }
+    }
+  ]
+}
