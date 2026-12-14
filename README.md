@@ -2,4 +2,6 @@
 Projekt i implementacja inteligentnego systemu wykrywania i obsługi anomalii w ruchu sieciowym z wykorzystaniem uczenia maszynowego oraz wnioskowania regułowego.
 Przedmiot: Modelowanie systemów inteligentnych
 
-Implementacja, wymagania i uruchomienie etapu 5: [STAGE5.md](STAGE5.md).
+Etap 1 — problem, otoczenie, wejścia i wyjścia, architektura oraz kryteria działania: [STAGE1.md](STAGE1.md).
+
+Etap 5 — implementacja, wymagania i uruchomienie: [STAGE5.md](STAGE5.md).
