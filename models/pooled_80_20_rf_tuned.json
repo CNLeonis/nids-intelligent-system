@@ -1,0 +1,175 @@
+{
+  "task": "binary BENIGN versus attack classification",
+  "model": "RandomForestClassifier",
+  "source_model": "models\\rf_120_depth20_leaf2_config.joblib",
+  "data": "all five locally prepared CIC-IDS2017 improved days",
+  "split": "80/20 by deterministic Flow ID hash across all five days",
+  "train_sampling": "40,000 per class from pooled training partition",
+  "test_sampling": "none; full 20% pooled test partition",
+  "seed": 42,
+  "threshold": 0.5,
+  "feature_count": 83,
+  "training_sample_counts": {
+    "benign": 40000,
+    "attack": 40000
+  },
+  "training_sample_by_evaluation_label": {
+    "BENIGN": 40000,
+    "Botnet": 52,
+    "DDoS": 7476,
+    "DoS GoldenEye": 594,
+    "DoS Hulk": 12676,
+    "DoS Slowhttptest": 146,
+    "DoS Slowloris": 326,
+    "FTP-Patator": 318,
+    "Infiltration": 5,
+    "Infiltration - Portscan": 5606,
+    "Portscan": 12562,
+    "SSH-Patator": 234,
+    "Web Attack - Brute Force": 4,
+    "Web Attack - XSS": 1
+  },
+  "partition_counts_by_day": {
+    "friday": {
+      "test_0": 59119,
+      "train_0": 233492,
+      "train_1": 204152,
+      "test_1": 50794
+    },
+    "monday": {
+      "test_0": 75253,
+      "train_0": 296371
+    },
+    "thursday": {
+      "test_0": 59335,
+      "train_0": 230834,
+      "train_1": 57485,
+      "test_1": 14422
+    },
+    "tuesday": {
+      "train_0": 251639,
+      "test_0": 63506,
+      "train_1": 5589,
+      "test_1": 1344
+    },
+    "wednesday": {
+      "test_0": 65489,
+      "train_0": 259507,
+      "train_1": 137778,
+      "test_1": 33867
+    }
+  },
+  "test_row_count": 423129,
+  "metrics": {
+    "accuracy": 0.9997471220360694,
+    "balanced_accuracy": 0.9995941597125747,
+    "precision_attack": 0.9996314520788095,
+    "recall_attack": 0.9993029762912364,
+    "f1_attack": 0.9994671871965581,
+    "average_precision_attack": 0.9999609009493379,
+    "confusion_matrix_benign_attack": [
+      [
+        322665,
+        37
+      ],
+      [
+        70,
+        100357
+      ]
+    ]
+  },
+  "by_day": {
+    "friday": {
+      "tn": 59113,
+      "tp": 50766,
+      "fn": 28,
+      "fp": 6
+    },
+    "monday": {
+      "tn": 75247,
+      "fp": 6
+    },
+    "thursday": {
+      "tn": 59325,
+      "fn": 36,
+      "tp": 14386,
+      "fp": 10
+    },
+    "tuesday": {
+      "tn": 63496,
+      "tp": 1343,
+      "fn": 1,
+      "fp": 10
+    },
+    "wednesday": {
+      "tn": 65484,
+      "tp": 33862,
+      "fn": 5,
+      "fp": 5
+    }
+  },
+  "by_evaluation_label": {
+    "BENIGN": {
+      "tn": 322665,
+      "fp": 37
+    },
+    "Botnet": {
+      "tp": 125,
+      "fn": 10
+    },
+    "DDoS": {
+      "tp": 18969
+    },
+    "DoS GoldenEye": {
+      "tp": 1490,
+      "fn": 3
+    },
+    "DoS Hulk": {
+      "tp": 31306
+    },
+    "DoS Slowhttptest": {
+      "tp": 332,
+      "fn": 1
+    },
+    "DoS Slowloris": {
+      "tp": 734,
+      "fn": 1
+    },
+    "FTP-Patator": {
+      "tp": 769
+    },
+    "Infiltration": {
+      "fn": 1,
+      "tp": 4
+    },
+    "Infiltration - Portscan": {
+      "tp": 14360,
+      "fn": 26
+    },
+    "Portscan": {
+      "tp": 31672,
+      "fn": 18
+    },
+    "SSH-Patator": {
+      "tp": 574,
+      "fn": 1
+    },
+    "Web Attack - Brute Force": {
+      "tp": 17,
+      "fn": 2
+    },
+    "Web Attack - SQL Injection": {
+      "fn": 7,
+      "tp": 1
+    },
+    "Web Attack - XSS": {
+      "tp": 4
+    }
+  },
+  "limitations": [
+    "Attack scenarios from each day can appear in both train and test.",
+    "This tests new flows from known scenarios, not a fully unseen day.",
+    "This dataset has been examined in earlier experiments; this is a retrospective comparison, not a pristine final holdout.",
+    "Performance on a live network or novel attack families is unknown."
+  ]
+}
