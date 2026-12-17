@@ -1,6 +1,6 @@
 # Etap 1 — definicja problemu i architektura systemu
 
-Stan opisu: 14 grudnia 2026 r. Podstawa: punkt 1 dokumentu prowadzącego
+Stan opisu: 17 grudnia 2026 r. Podstawa: punkt 1 dokumentu prowadzącego
 „Modelowanie systemu inteligentnego — zakres projektu”, s. 1, dostępnego
 lokalnie w `docs/Modelowanie systemu inteligentnego zakres projektu.pdf`.
 Dokument opisuje obecny prototyp i oznacza elementy planowane.
@@ -25,7 +25,8 @@ jest dlatego przechowywany w katalogu głównym repozytorium.
 
 Rezultat etapu 1 stanowią opis problemu, otoczenia i diagram przepływu od
 danych do decyzji oraz zalecenia. Zostały one zawarte poniżej. Ukończenie
-tego etapu nie oznacza ukończenia interfejsu ani wdrożenia w rzeczywistej sieci.
+tego etapu nie oznacza wdrożenia w rzeczywistej sieci. Interfejs HTML/CSS
+ukończono w etapie 6; jego zakres opisuje STAGE6.md.
 
 ## 1. Problem i cel systemu
 
@@ -122,7 +123,7 @@ widoczny w wyniku. Pełne przykłady znajdują się w `models/stage5_demo.json`.
 
 Diagram przedstawia działającą ścieżkę analizy oraz osobne ścieżki uczenia
 i ewaluacji. Linie ciągłe oznaczają istniejące połączenia. Linie przerywane
-oznaczają plan etapu 6. Etykiety referencyjne nie wchodzą do wnioskowania.
+oznaczają planowane informacje zwrotne. Etykiety referencyjne nie wchodzą do wnioskowania.
 
 ```mermaid
 flowchart TD
@@ -158,7 +159,8 @@ flowchart TD
     inference -->|"wyniki ML, reguł i decyzji"| evaluation
     evaluation --> report["Raport metryk i błędów"]
 
-    output -.-> ui["Plan: panel użytkownika"]
+    decision --> ui["Raport HTML/CSS<br/>report_html.py"]
+    ui --> operator
     ui -.-> feedback["Plan: zapis oceny analityka"]
 ```
 
@@ -179,7 +181,8 @@ nie detekcja w chwili nadejścia każdego pakietu.
 | Wnioskowanie i decyzja | `backend/inference.py`: `decide` — działa |
 | Komunikacja | `backend/predict_baseline.py`: terminal i JSON — działa |
 | Ocena systemu | `backend/evaluate_day.py`: `evaluate_day` — działa |
-| Panel i informacja zwrotna | Plan etapu 6; pliki `frontend/` nie stanowią gotowego interfejsu |
+| Interfejs | `backend/report_html.py` i `frontend/`: działający raport HTML/CSS, etap 6 |
+| Informacja zwrotna | Ocena analityka poza prototypem; brak automatycznego zapisu i ponownego treningu |
 
 ## 5. Kryteria poprawnego działania
 

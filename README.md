@@ -14,3 +14,5 @@ Etap 5 — implementacja, wymagania i uruchomienie: [STAGE5.md](STAGE5.md).
 
 Etap 6 — interfejs HTML/CSS i raporty z analizy: [STAGE6.md](STAGE6.md).
 Gotowa demonstracja: otwórz `frontend/index.html` w przeglądarce.
+
+Etap 7 — ocena systemu, analiza błędów, bezpieczeństwo, etyka i demonstracja końcowa: [STAGE7.md](STAGE7.md).
