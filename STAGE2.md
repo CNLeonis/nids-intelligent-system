@@ -1,19 +1,15 @@
 # Etap 2 — percepcja i pozyskiwanie informacji
 
-Stan sprawdzenia: 14 grudnia 2026 r. Podstawa: punkt 2 dokumentu prowadzącego
-„Modelowanie systemu inteligentnego — zakres projektu”, s. 1–2, przechowywanego
-lokalnie w `docs/Modelowanie systemu inteligentnego zakres projektu.pdf`.
-Wymagany rezultat to działający moduł pozyskiwania i przetwarzania danych
-oraz opis informacji o otoczeniu dostępnych dla systemu. Prowadzący dopuszcza
-istniejący zbiór danych i nie wymaga fizycznych sensorów.
+Stan sprawdzenia: 14 grudnia 2026 r.
+Etap obejmuje moduł pozyskiwania i przetwarzania danych oraz opis informacji
+o otoczeniu dostępnych dla systemu. Prototyp korzysta z istniejącego zbioru
+przepływów sieciowych, bez fizycznych sensorów.
 
 ## Sprawdzenie wymagań
 
-Wcześniejszy opis etapu znajduje się w rozdziale 4 pliku
-`docs/etap_1_2/sprawozdanie_stage2.docx` oraz w [data/README.md](data/README.md).
-Źródło i podstawowy moduł były gotowe. Uzupełniono opis interpretacji pól,
-wpływu jakości danych na dalszą analizę oraz obsługę błędów w eksporcie.
-Starszych sprawozdań i prezentacji nie zmieniono.
+Pochodzenie danych i sposób ich przygotowania opisuje
+[data/README.md](data/README.md). Poniżej przedstawiono interpretację pól,
+wpływ jakości danych na dalszą analizę oraz obsługę błędów w eksporcie.
 
 | Wymaganie prowadzącego | Realizacja i dowód |
 | --- | --- |

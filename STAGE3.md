@@ -1,19 +1,13 @@
 # Etap 3 — reprezentacja wiedzy
 
-Stan sprawdzenia: 14 grudnia 2026 r. Podstawa: punkt 3 dokumentu prowadzącego
-„Modelowanie systemu inteligentnego — zakres projektu”, s. 2, dostępnego
-lokalnie w `docs/Modelowanie systemu inteligentnego zakres projektu.pdf`.
-Wymagany rezultat to model wiedzy oraz implementacja lub demonstracja jego
-wykorzystania podczas działania systemu. Prowadzący nie wymaga rozbudowanej
-ontologii ani osobnego systemu ekspertowego.
+Stan sprawdzenia: 14 grudnia 2026 r.
+Etap obejmuje model wiedzy oraz jego wykorzystanie podczas działania systemu.
+Wiedzę reprezentują wykonywalne reguły zachowania, bez osobnej ontologii.
 
 ## Sprawdzenie wymagań
 
-Reguły zachowania K1–K4 były już zaimplementowane i połączone z decyzją
-hybrydową. Opis wiedzy i dawny diagram znajdowały się w lokalnym, ignorowanym
-przez Git katalogu `docs/etap_3_4/`; diagram przedstawiał jeszcze integrację
-jako plan. Poniżej zapisano aktualny model i jego powiązanie z kodem.
-Dotychczasowych sprawozdań i prezentacji nie zmieniono.
+Reguły zachowania K1–K4 są połączone z decyzją hybrydową.
+Poniżej przedstawiono model wiedzy i jego powiązanie z kodem.
 
 | Wymaganie | Realizacja |
 | --- | --- |
@@ -47,8 +41,8 @@ System potrzebuje wiedzy, jak interpretować współwystępujące obserwacje:
 
 Są to heurystyki zaimplementowane przez autorów projektu. Progi wybrano po
 obejrzeniu CIC-IDS2017; nie są uniwersalnymi wartościami wynikającymi ze
-standardu ani parametrami wyuczonymi przez model ML. Ich źródłem w projekcie
-jest lokalny opis `docs/etap_3_4/reguly_behawioralne.md` i eksperymenty zapisane
+standardu ani parametrami wyuczonymi przez model ML. Ich wartości definiuje
+`backend/knowledge.py`, a wyniki eksperymentów zapisano
 w `models/behavior_rule_evaluation.json`.
 
 ## 2. Model pojęć, obiektów i zależności

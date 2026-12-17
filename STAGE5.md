@@ -1,8 +1,7 @@
 # Etap 5 — rozumowanie, wnioskowanie i podejmowanie decyzji
 
-Implementacja odpowiada kolejno punktom etapu 5 z lokalnego dokumentu
-`docs/Modelowanie systemu inteligentnego zakres projektu.pdf`.
-Prezentacja etapów 3 i 4 pozostaje bez zmian.
+Etap obejmuje połączenie danych, wyników ML i wiedzy domenowej,
+wyprowadzenie wniosku oraz wybór działania z uwzględnieniem niepewności.
 
 ## 1. Wnioskowanie: połączenie danych, modelu i wiedzy
 

@@ -1,27 +1,20 @@
 # Etap 1 — definicja problemu i architektura systemu
 
-Stan opisu: 17 grudnia 2026 r. Podstawa: punkt 1 dokumentu prowadzącego
-„Modelowanie systemu inteligentnego — zakres projektu”, s. 1, dostępnego
-lokalnie w `docs/Modelowanie systemu inteligentnego zakres projektu.pdf`.
+Stan opisu: 17 grudnia 2026 r.
 Dokument opisuje obecny prototyp i oznacza elementy planowane.
 
-## Sprawdzenie wymagań prowadzącego
+## Zakres etapu
 
-W sprawozdaniach `docs/etap_1_2/sprawozdanie_projektowe.docx` (rozdział 2)
-i `sprawozdanie_stage2.docx` (rozdział 3) opisano wszystkie pięć obszarów
-etapu 1. Opis wejść, wyjść i kryteriów był jednak ogólny, a architektura
-przedstawiała plan sprzed integracji ML i reguł. Niniejszy dokument uzupełnia
-te elementy i wiąże je z aktualnym kodem. Starszych sprawozdań i prezentacji
-nie zmieniono. Katalog `docs/` jest ignorowany przez Git; aktualny opis etapu
-jest dlatego przechowywany w katalogu głównym repozytorium.
+Poniższy opis wiąże problem, otoczenie, wejścia, wyjścia i kryteria działania
+z aktualnym kodem. Diagram przedstawia współpracę komponentów prototypu.
 
-| Wymaganie | Stan przed sprawdzeniem | Uzupełnienie i miejsce poniżej |
-| --- | --- | --- |
-| Problem i cel systemu | Opisane w sprawozdaniu | Doprecyzowano cel i granice działającego prototypu — sekcja 1 |
-| Otoczenie systemu | Administrator i pliki danych wskazane | Rozdzielono użytkowników, źródło, środowisko i planowane integracje — sekcja 2 |
-| Wejścia i wyjścia | Opisane ogólnie, szczegóły pozostawione na później | Określono formaty, pola, konfigurację i wynik decyzji — sekcja 3 |
-| Architektura | Ogólny diagram planowanego systemu | Dodano aktualny diagram od CSV do działania oraz mapę modułów — sekcja 4 |
-| Kryteria działania | Kryteria jakościowe, bez sposobu sprawdzenia | Dodano obserwowalne warunki akceptacji i dowody — sekcja 5 |
+| Obszar | Opis |
+| --- | --- |
+| Problem i cel systemu | Cel i granice działającego prototypu — sekcja 1 |
+| Otoczenie systemu | Użytkownicy, źródła, środowisko i planowane integracje — sekcja 2 |
+| Wejścia i wyjścia | Formaty, pola, konfiguracja i wynik decyzji — sekcja 3 |
+| Architektura | Diagram od CSV do działania oraz mapa modułów — sekcja 4 |
+| Kryteria działania | Obserwowalne warunki akceptacji i dowody — sekcja 5 |
 
 Rezultat etapu 1 stanowią opis problemu, otoczenia i diagram przepływu od
 danych do decyzji oraz zalecenia. Zostały one zawarte poniżej. Ukończenie

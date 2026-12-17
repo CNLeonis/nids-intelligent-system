@@ -1,6 +1,5 @@
 # Etap 6 — interakcja z użytkownikiem i otoczeniem
 
-Podstawa: punkt 6 dokumentu `docs/Modelowanie systemu inteligentnego zakres projektu.pdf`.
 Interfejs jest napisany wyłącznie w HTML-u i CSS. Python generuje dokument
 z rzeczywistych wyników wspólnego modułu predykcji; przeglądarka nie wymaga
 JavaScript, Reacta, serwera ani dostępu do Internetu.

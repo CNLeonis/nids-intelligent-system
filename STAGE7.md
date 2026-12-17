@@ -1,7 +1,6 @@
 # Etap 7 — ocena systemu, bezpieczeństwo i ograniczenia
 
-Sprawdzenie: 17 grudnia 2026 r. Podstawa: punkt 7 lokalnego dokumentu
-`docs/Modelowanie systemu inteligentnego zakres projektu.pdf`.
+Sprawdzenie: 17 grudnia 2026 r.
 Ocena dotyczy prototypu offline, który komunikuje zalecenia. Nie oznacza
 dopuszczenia systemu do automatycznej ochrony rzeczywistej sieci.
 

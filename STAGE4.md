@@ -1,7 +1,6 @@
 # Etap 4 — uczenie się i adaptacja
 
-Sprawdzenie: 17 grudnia 2026 r. Podstawa: punkt 4 lokalnego dokumentu
-`docs/Modelowanie systemu inteligentnego zakres projektu.pdf`.
+Sprawdzenie: 17 grudnia 2026 r.
 Wymagany jest działający mechanizm uczenia lub adaptacji, jego ocena i opis
 wykorzystania wyniku. Punkt o adaptacji wymaga wskazania możliwości rozwoju,
 nie obowiązkowego automatycznego ponownego uczenia.
