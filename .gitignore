@@ -10,3 +10,4 @@ data/raw/**/*.csv
 data/processed/**/*.jsonl
 data/audit/**/*.json
 docs
+reports/

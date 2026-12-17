@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>NIDS — raport analizy ruchu</title>
+  <style>:root { color-scheme: light; --ink: #172a35; --muted: #526571; --line: #d7e0e1; --teal: #12675e; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f4f7f5; color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
+a { color: var(--teal); text-underline-offset: .25em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #a55014; outline-offset: 5px; }
+.skip { position: absolute; top: -80px; background: white; padding: 1rem; z-index: 1; }
+.skip:focus { top: 0; }
+.topbar, footer { padding: 1.4rem max(5vw, calc((100vw - 1200px) / 2)); display: flex; justify-content: space-between; gap: 1rem; align-items: center; border-bottom: 1px solid var(--line); }
+.brand { color: var(--ink); text-decoration: none; font-size: 1.5rem; font-weight: 850; letter-spacing: -.05em; }
+.brand span { color: var(--teal); }
+.brand small { margin-left: 1rem; font-size: .8rem; font-weight: 500; letter-spacing: 0; }
+.tag, .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+.tag { border: 1px solid var(--line); border-radius: 2rem; padding: .4rem .8rem; letter-spacing: 0; }
+main { max-width: 1200px; margin: auto; padding: 0 2rem; }
+.intro { padding: 4.5rem 0 2.5rem; max-width: 850px; }
+.eyebrow { color: var(--teal); margin: 0 0 .7rem; }
+h1 { font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1.08; letter-spacing: -.05em; margin: 0 0 1.5rem; }
+h1 span { color: var(--teal); }
+.lead { font-size: 1.15rem; max-width: 680px; }
+.scope { background: #e6eeea; border-left: 3px solid var(--teal); padding: 1rem; font-size: .9rem; }
+nav { display: flex; gap: 1.8rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 3.5rem; }
+.metric { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.5rem; }
+.metric strong { display: block; font-size: 2.3rem; line-height: 1.3; }
+.metric span, .section-heading > p, footer { color: var(--muted); font-size: .85rem; }
+.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+h2 { font-size: 1.8rem; letter-spacing: -.03em; margin: 0; }
+.results { display: grid; gap: 1.25rem; margin: 1.5rem 0 3rem; }
+.result { background: white; border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 12px; padding: 1.5rem; overflow-wrap: anywhere; }
+.result.alert { border-left-color: #b4482c; }
+.result.review { border-left-color: #9c690c; }
+.card-heading { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+h3 { margin: 0; font-size: 1.1rem; }
+.flow { margin: .25rem 0 1rem; font-size: .85rem; color: var(--muted); }
+.badge { font-size: .8rem; font-weight: 700; border-radius: 2rem; padding: .3rem .8rem; white-space: nowrap; background: #e5f1eb; color: #155347; }
+.alert .badge { color: #8c2c19; background: #fcece5; }
+.review .badge { color: #735000; background: #fbf0d7; }
+.chain { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 1.5rem; border-block: 1px solid var(--line); padding: 1rem 0; margin: 0; }
+dt { font-size: .75rem; color: var(--muted); margin-bottom: .3rem; }
+dd { margin: 0; font-weight: 650; }
+.actions { margin: 1rem 0; padding-left: 1.3rem; }
+summary { color: var(--teal); cursor: pointer; font-weight: 650; }
+.evidence { color: var(--muted); font-size: .9rem; }
+.workflow { padding: 2rem; background: #e6eeea; border-radius: 12px; margin: 3rem 0; }
+.workflow li { margin-bottom: .8rem; }
+footer { border-top: 1px solid var(--line); border-bottom: 0; }
+@media (max-width: 650px) { main { padding: 0 1rem; } .topbar { padding: 1rem; } .brand small, .tag { display: none; } .intro { padding-top: 2.5rem; } .metrics { grid-template-columns: repeat(2, 1fr); } .chain { grid-template-columns: 1fr; gap: .75rem; } .section-heading, footer { display: block; } .card-heading { flex-wrap: wrap; } .workflow { padding: 1.2rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { body { background: white; font-size: 10pt; } main { max-width: none; padding: 0; } .topbar, nav, .skip, footer { display: none; } .intro { padding: 0; } h1 { font-size: 24pt; } .result { break-inside: avoid; } details::details-content { content-visibility: visible; } .metrics { margin-bottom: 1rem; } .workflow { background: white; } }
+</style>
+</head>
+<body>
+  <a class="skip" href="#results">Przejdź do wyników</a>
+  <header class="topbar"><a class="brand" href="#">N<span>◆</span>IDS <small>System analizy ruchu</small></a><span class="tag">Raport offline · etap 6</span></header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">OD DANYCH DO DECYZJI</p>
+      <h1 id="title">Obraz ruchu.<br><span>Przesłanki do działania.</span></h1>
+      <p class="lead">Model wskazuje wzorzec. Reguły dodają kontekst. System przedstawia wniosek i zalecenie do weryfikacji.</p>
+      <p class="scope">DEMONSTRACJA · 10 scenariuszy syntetycznych. Wyniki ML są symulowane; raport nie mierzy skuteczności detekcji.</p>
+      <nav aria-label="Sekcje raportu"><a href="#results">Przejrzyj wyniki ↓</a><a href="#workflow">Jak pracować z raportem</a></nav>
+    </section>
+    <section class="metrics" aria-label="Podsumowanie widocznych wyników"><div class="metric"><strong>10</strong><span>Widoczne przepływy</span></div><div class="metric"><strong>4</strong><span>Alarmy</span></div><div class="metric"><strong>5</strong><span>Do weryfikacji</span></div><div class="metric"><strong>1</strong><span>Obserwacja</span></div></section>
+    <section id="results" aria-labelledby="results-title">
+      <div class="section-heading"><div><p class="eyebrow">WYNIKI ANALIZY</p><h2 id="results-title">Wniosek i następny krok</h2></div><p>Kolejność zgodna z wejściem</p></div>
+      <p>Wynik ML jest nieskalibrowanym wynikiem klasyfikatora, a nie prawdopodobieństwem decyzji całego systemu. Brak wskazań nie dowodzi bezpieczeństwa.</p>
+      <div class="results"><article class="result observe" aria-labelledby="flow-1">
+<div class="card-heading"><h3 id="flow-1">01 · observation</h3><span class="badge">Obserwacja</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 443 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>0.1000 / próg 0.5</dd></div><div><dt>02 / Wniosek · D4</dt><dd>Brak wskazań ataku</dd></div><div><dt>03 / Decyzja</dt><dd>Obserwacja</dd></div></dl>
+<ol class="actions"><li>Kontynuuj obserwację ruchu.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: Brak dopasowania. Brakujące cechy ML: Brak.</p><ul><li>Wynik ML poniżej progu; brak pasujących reguł</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result alert" aria-labelledby="flow-2">
+<div class="card-heading"><h3 id="flow-2">02 · model_alert</h3><span class="badge">Alarm</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 443 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>0.9000 / próg 0.5</dd></div><div><dt>02 / Wniosek · D2</dt><dd>Podejrzenie ataku</dd></div><div><dt>03 / Decyzja</dt><dd>Alarm</dd></div></dl>
+<ol class="actions"><li>Sprawdź przesłanki w logach źródłowych.</li><li>Zweryfikuj podejrzenie ataku.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: Brak dopasowania. Brakujące cechy ML: Brak.</p><ul><li>Wynik ML 0.900000 &gt;= próg 0.5</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result alert" aria-labelledby="flow-3">
+<div class="card-heading"><h3 id="flow-3">03 · corroborated_alert</h3><span class="badge">Alarm</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 1000 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>0.9000 / próg 0.5</dd></div><div><dt>02 / Wniosek · D1</dt><dd>Podejrzenie ataku</dd></div><div><dt>03 / Decyzja</dt><dd>Alarm</dd></div></dl>
+<ol class="actions"><li>Sprawdź przesłanki w logach źródłowych.</li><li>Zweryfikuj podejrzenie ataku.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: K1. Brakujące cechy ML: Brak.</p><ul><li>Wynik ML 0.900000 &gt;= próg 0.5</li><li>Wiele różnych portów docelowych jednego hosta w ciągu minuty</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result alert" aria-labelledby="flow-4">
+<div class="card-heading"><h3 id="flow-4">04 · conflicting_evidence</h3><span class="badge">Alarm</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 1000 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>0.1000 / próg 0.5</dd></div><div><dt>02 / Wniosek · D2</dt><dd>Podejrzenie ataku</dd></div><div><dt>03 / Decyzja</dt><dd>Alarm</dd></div></dl>
+<ol class="actions"><li>Sprawdź przesłanki w logach źródłowych.</li><li>Zweryfikuj podejrzenie ataku.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: K1. Brakujące cechy ML: Brak.</p><ul><li>Reguły zmieniły decyzję ML z benign na attack</li><li>Wiele różnych portów docelowych jednego hosta w ciągu minuty</li><li>Model wskazuje benign, a reguła wskazuje podejrzenie ataku</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result review" aria-labelledby="flow-5">
+<div class="card-heading"><h3 id="flow-5">05 · near_threshold</h3><span class="badge">Do weryfikacji</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 443 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>0.4900 / próg 0.5</dd></div><div><dt>02 / Wniosek · D3</dt><dd>Brak rozstrzygnięcia</dd></div><div><dt>03 / Decyzja</dt><dd>Do weryfikacji</dd></div></dl>
+<ol class="actions"><li>Sprawdź przesłanki w logach źródłowych.</li><li>Zweryfikuj charakter ruchu.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: Brak dopasowania. Brakujące cechy ML: Brak.</p><ul><li>Brak wystarczających podstaw do uznania ruchu za benign; potrzebna weryfikacja</li><li>Wynik ML leży w umownej strefie niepewności wokół progu</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result review" aria-labelledby="flow-6">
+<div class="card-heading"><h3 id="flow-6">06 · missing_context</h3><span class="badge">Do weryfikacji</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 443 · None</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>0.1000 / próg 0.5</dd></div><div><dt>02 / Wniosek · D3</dt><dd>Brak rozstrzygnięcia</dd></div><div><dt>03 / Decyzja</dt><dd>Do weryfikacji</dd></div></dl>
+<ol class="actions"><li>Uzupełnij dane i kontekst przepływu.</li><li>Uruchom analizę ponownie po uzupełnieniu danych.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: Kontekst reguł niedostępny. Brakujące cechy ML: Brak.</p><ul><li>Brak wystarczających podstaw do uznania ruchu za benign; potrzebna weryfikacja</li><li>Brak kompletnego kontekstu do oceny reguł</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result review" aria-labelledby="flow-7">
+<div class="card-heading"><h3 id="flow-7">07 · missing_model</h3><span class="badge">Do weryfikacji</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 443 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>Niedostępny</dd></div><div><dt>02 / Wniosek · D3</dt><dd>Brak rozstrzygnięcia</dd></div><div><dt>03 / Decyzja</dt><dd>Do weryfikacji</dd></div></dl>
+<ol class="actions"><li>Uzupełnij dane i kontekst przepływu.</li><li>Uruchom analizę ponownie po uzupełnieniu danych.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: Brak dopasowania. Brakujące cechy ML: Brak.</p><ul><li>Brak wystarczających podstaw do uznania ruchu za benign; potrzebna weryfikacja</li><li>Nie można wyznaczyć wyniku modelu</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result alert" aria-labelledby="flow-8">
+<div class="card-heading"><h3 id="flow-8">08 · rules_without_model</h3><span class="badge">Alarm</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 1000 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>Niedostępny</dd></div><div><dt>02 / Wniosek · D2</dt><dd>Podejrzenie ataku</dd></div><div><dt>03 / Decyzja</dt><dd>Alarm</dd></div></dl>
+<ol class="actions"><li>Sprawdź przesłanki w logach źródłowych.</li><li>Zweryfikuj podejrzenie ataku.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: K1. Brakujące cechy ML: Brak.</p><ul><li>Reguła wskazuje podejrzenie ataku przy niedostępnym wyniku ML</li><li>Wiele różnych portów docelowych jednego hosta w ciągu minuty</li><li>Nie można wyznaczyć wyniku modelu</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result review" aria-labelledby="flow-9">
+<div class="card-heading"><h3 id="flow-9">09 · imputed_feature</h3><span class="badge">Do weryfikacji</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 443 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>0.1000 / próg 0.5</dd></div><div><dt>02 / Wniosek · D3</dt><dd>Brak rozstrzygnięcia</dd></div><div><dt>03 / Decyzja</dt><dd>Do weryfikacji</dd></div></dl>
+<ol class="actions"><li>Uzupełnij dane i kontekst przepływu.</li><li>Uruchom analizę ponownie po uzupełnieniu danych.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: Brak dopasowania. Brakujące cechy ML: flow_bytes_s.</p><ul><li>Brak wystarczających podstaw do uznania ruchu za benign; potrzebna weryfikacja</li><li>Niektóre cechy modelu są brakujące lub niepoprawne</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article>
+<article class="result review" aria-labelledby="flow-10">
+<div class="card-heading"><h3 id="flow-10">10 · unfinished_window</h3><span class="badge">Do weryfikacji</span></div>
+<p class="flow">10.0.0.1 → 10.0.0.2 · port 1000 · 2026-12-14 10:00:00</p>
+<dl class="chain"><div><dt>01 / Wynik ML</dt><dd>0.1000 / próg 0.5</dd></div><div><dt>02 / Wniosek · D3</dt><dd>Brak rozstrzygnięcia</dd></div><div><dt>03 / Decyzja</dt><dd>Do weryfikacji</dd></div></dl>
+<ol class="actions"><li>Uzupełnij dane i kontekst przepływu.</li><li>Uruchom analizę ponownie po uzupełnieniu danych.</li><li>Zapisz ocenę analityka poza raportem.</li></ol>
+<details open><summary>Przesłanki i ograniczenia decyzji</summary><div class="evidence"><p>Reguły: Kontekst reguł niedostępny. Brakujące cechy ML: Brak.</p><ul><li>Brak wystarczających podstaw do uznania ruchu za benign; potrzebna weryfikacja</li><li>Brak kompletnego kontekstu do oceny reguł</li></ul><p>Polityka: stage5-v1. Czynności są zaleceniami, nie zostały wykonane przez system.</p></div></details>
+</article></div>
+    </section>
+    <section id="workflow" class="workflow" aria-labelledby="workflow-title">
+      <p class="eyebrow">NADZÓR CZŁOWIEKA</p><h2 id="workflow-title">Co zrobić z wynikiem?</h2>
+      <ol><li><strong>Sprawdź przesłanki.</strong> Rozwiń uzasadnienie i porównaj je z logami źródłowymi.</li><li><strong>Wykonaj zalecane czynności.</strong> Alarm wymaga weryfikacji; przy brakach danych uzupełnij wejście i powtórz analizę.</li><li><strong>Zapisz ocenę poza raportem.</strong> Powiąż ją z identyfikatorem przepływu. Ten prototyp nie zapisuje informacji zwrotnej ani nie uczy się z niej automatycznie.</li></ol>
+      <p>Raport jest działaniem komunikacyjnym systemu. Nie blokuje ruchu i nie wykonuje zaleceń. Możesz zapisać go jako PDF przez funkcję drukowania przeglądarki.</p>
+    </section>
+  </main>
+  <footer>NIDS · prototyp akademicki <span>HTML + CSS · bez JavaScript i usług zewnętrznych</span></footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>NIDS — raport analizy ruchu</title>
+  <style>$styles</style>
+</head>
+<body>
+  <a class="skip" href="#results">Przejdź do wyników</a>
+  <header class="topbar"><a class="brand" href="#">N<span>◆</span>IDS <small>System analizy ruchu</small></a><span class="tag">Raport offline · etap 6</span></header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">OD DANYCH DO DECYZJI</p>
+      <h1 id="title">Obraz ruchu.<br><span>Przesłanki do działania.</span></h1>
+      <p class="lead">Model wskazuje wzorzec. Reguły dodają kontekst. System przedstawia wniosek i zalecenie do weryfikacji.</p>
+      <p class="scope">$scope</p>
+      <nav aria-label="Sekcje raportu"><a href="#results">Przejrzyj wyniki ↓</a><a href="#workflow">Jak pracować z raportem</a></nav>
+    </section>
+    <section class="metrics" aria-label="Podsumowanie widocznych wyników">$summary</section>
+    <section id="results" aria-labelledby="results-title">
+      <div class="section-heading"><div><p class="eyebrow">WYNIKI ANALIZY</p><h2 id="results-title">Wniosek i następny krok</h2></div><p>Kolejność zgodna z wejściem</p></div>
+      <p>Wynik ML jest nieskalibrowanym wynikiem klasyfikatora, a nie prawdopodobieństwem decyzji całego systemu. Brak wskazań nie dowodzi bezpieczeństwa.</p>
+      <div class="results">$cards</div>
+    </section>
+    <section id="workflow" class="workflow" aria-labelledby="workflow-title">
+      <p class="eyebrow">NADZÓR CZŁOWIEKA</p><h2 id="workflow-title">Co zrobić z wynikiem?</h2>
+      <ol><li><strong>Sprawdź przesłanki.</strong> Rozwiń uzasadnienie i porównaj je z logami źródłowymi.</li><li><strong>Wykonaj zalecane czynności.</strong> Alarm wymaga weryfikacji; przy brakach danych uzupełnij wejście i powtórz analizę.</li><li><strong>Zapisz ocenę poza raportem.</strong> Powiąż ją z identyfikatorem przepływu. Ten prototyp nie zapisuje informacji zwrotnej ani nie uczy się z niej automatycznie.</li></ol>
+      <p>Raport jest działaniem komunikacyjnym systemu. Nie blokuje ruchu i nie wykonuje zaleceń. Możesz zapisać go jako PDF przez funkcję drukowania przeglądarki.</p>
+    </section>
+  </main>
+  <footer>NIDS · prototyp akademicki <span>HTML + CSS · bez JavaScript i usług zewnętrznych</span></footer>
+</body>
+</html>

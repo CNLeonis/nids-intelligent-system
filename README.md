@@ -11,3 +11,6 @@ Etap 3 — wiedza domenowa, model pojęciowy, reguły i wykorzystanie wiedzy: [S
 Etap 4 — cel uczenia, porównanie metod, konfiguracja, ocena i koncepcja adaptacji: [STAGE4.md](STAGE4.md).
 
 Etap 5 — implementacja, wymagania i uruchomienie: [STAGE5.md](STAGE5.md).
+
+Etap 6 — interfejs HTML/CSS i raporty z analizy: [STAGE6.md](STAGE6.md).
+Gotowa demonstracja: otwórz `frontend/index.html` w przeglądarce.
