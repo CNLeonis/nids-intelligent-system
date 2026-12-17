@@ -8,4 +8,6 @@ Etap 2 — źródła, przetwarzanie, interpretacja danych i ograniczenia percepc
 
 Etap 3 — wiedza domenowa, model pojęciowy, reguły i wykorzystanie wiedzy: [STAGE3.md](STAGE3.md).
 
+Etap 4 — cel uczenia, porównanie metod, konfiguracja, ocena i koncepcja adaptacji: [STAGE4.md](STAGE4.md).
+
 Etap 5 — implementacja, wymagania i uruchomienie: [STAGE5.md](STAGE5.md).

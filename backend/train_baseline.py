@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import random
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any, Mapping
@@ -33,6 +34,11 @@ from sklearn.metrics import (
     recall_score,
 )
 from sklearn.pipeline import make_pipeline
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from backend.model_inputs import binary_target, flow_identity, validate_feature_names
 
 
 SEED = 42
@@ -88,23 +94,11 @@ def main() -> None:
         parser.error("Sample sizes must be positive")
 
     audit = json.loads(args.audit.read_text(encoding="utf-8"))
-    feature_names = [
+    feature_names = validate_feature_names([
         column["normalized_name"]
         for column in audit["columns"]
         if column["role"] == "candidate_feature"
-    ]
-    if not feature_names or len(feature_names) != len(set(feature_names)):
-        raise ValueError("Invalid candidate feature list in audit")
-    forbidden = {
-        "label", "evaluation_label", "attempted_category", "flow_id",
-        "id", "timestamp", "src_ip", "dst_ip", "src_port",
-    }
-    forbidden_features = forbidden.intersection(feature_names)
-    if forbidden_features:
-        raise ValueError(
-            "Reference labels or metadata in model features: "
-            f"{forbidden_features}"
-        )
+    ])
     paths = sorted(args.data_dir.glob("*.jsonl"))
     if not paths:
         raise FileNotFoundError(f"No prepared JSONL files in {args.data_dir}")
@@ -116,7 +110,8 @@ def main() -> None:
             f"Holdout day {args.holdout_day} is missing from {args.data_dir}"
         )
 
-    rng = random.Random(SEED)
+    train_rng = random.Random(SEED)
+    test_rng = random.Random(SEED + 1)
     train: dict[int, list[np.ndarray]] = {0: [], 1: []}
     test: list[tuple[np.ndarray, int, str]] = []
     train_seen: Counter[int] = Counter()
@@ -127,26 +122,22 @@ def main() -> None:
         with path.open("rb") as source:
             for line_number, line in enumerate(source, start=1):
                 record = orjson.loads(line)
-                label = record.get("evaluation_label")
-                if label is None:
-                    raise ValueError(
-                        f"Missing evaluation_label: {path}:{line_number}"
-                    )
-                target = int(label != "BENIGN")
-                flow_id = record.get("flow_id")
-                if not flow_id:
-                    raise ValueError(f"Missing flow_id: {path}:{line_number}")
+                try:
+                    target = binary_target(record.get("evaluation_label"))
+                    flow_id = flow_identity(record.get("flow_id"))
+                except ValueError as error:
+                    raise ValueError(f"{path}:{line_number}: {error}") from error
                 rows_by_file[path.stem] += 1
 
                 is_test = (
                     path.stem == args.holdout_day
                     if args.holdout_day
-                    else test_partition(str(flow_id))
+                    else test_partition(flow_id)
                 )
                 if is_test:
                     test_seen[target] += 1
                     slot = reservoir_slot(
-                        sum(test_seen.values()), args.test_size, rng
+                        sum(test_seen.values()), args.test_size, test_rng
                     )
                     if slot is not None:
                         item = (
@@ -161,7 +152,7 @@ def main() -> None:
                 else:
                     train_seen[target] += 1
                     slot = reservoir_slot(
-                        train_seen[target], args.train_per_class, rng
+                        train_seen[target], args.train_per_class, train_rng
                     )
                     if slot is not None:
                         vector = feature_vector(record, feature_names)
@@ -223,6 +214,8 @@ def main() -> None:
             "uniform reservoir on whole test partition"
         ),
         "seed": SEED,
+        "sampling_rng_policy": "independent_train_test_v1",
+        "sampling_seeds": {"train": SEED, "test": SEED + 1},
         "rows_by_file": dict(rows_by_file),
         "partition_counts": {
             "train": dict(train_seen),

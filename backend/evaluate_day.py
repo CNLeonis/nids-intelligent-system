@@ -25,6 +25,7 @@ if __package__ in (None, ""):
 
 from backend.inference import POLICY_VERSION, BehaviorContext
 from backend.prediction import predict_records
+from backend.model_inputs import binary_target
 
 
 def metrics(truth: list[int], predicted: list[int]) -> dict[str, Any]:
@@ -73,8 +74,8 @@ def evaluate_day(
         results = predict_records([record for _, record in batch], artifact, context)
         for (line_number, record), result in zip(batch, results):
             # Historical truth is read only after inference has completed.
+            target = binary_target(record.get("evaluation_label"))
             label = str(record["evaluation_label"])
-            target = int(label != "BENIGN")
             truth.append(target)
             decisions = {
                 "ml": int(result["model_prediction"] == "attack"),

@@ -8,12 +8,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 
 from backend.inference import BehaviorContext, decide
-
-
-FORBIDDEN_FEATURES = {
-    "label", "evaluation_label", "attempted_category", "flow_id",
-    "id", "timestamp", "src_ip", "dst_ip", "src_port",
-}
+from backend.model_inputs import validate_feature_names
 
 
 def predict_records(
@@ -26,14 +21,7 @@ def predict_records(
     A broken model artifact or a failing pipeline raises an error. Missing flow
     data and invalid per-row scores produce explicit uncertainty instead.
     """
-    features = artifact["feature_names"]
-    if (
-        not isinstance(features, list) or not features
-        or not all(isinstance(name, str) and name for name in features)
-        or len(set(features)) != len(features)
-        or FORBIDDEN_FEATURES.intersection(features)
-    ):
-        raise ValueError("Invalid model features: expected unique numeric feature names without labels or metadata")
+    features = validate_feature_names(artifact["feature_names"])
     pipeline = artifact["pipeline"]
     classes = list(pipeline.classes_)
     if len(classes) != 2 or set(classes) != {0, 1}:

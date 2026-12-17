@@ -34,6 +34,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from backend.train_baseline import feature_vector, reservoir_slot
+from backend.model_inputs import binary_target, flow_identity, validate_feature_names
 
 
 SEED = 42
@@ -80,7 +81,7 @@ def main() -> None:
 
     # Load only the artifact produced locally by backend/tune_models.py.
     artifact: dict[str, Any] = joblib.load(args.model_source)
-    features: list[str] = artifact["feature_names"]
+    features = validate_feature_names(artifact["feature_names"])
     pipeline = clone(artifact["pipeline"])
     rng = random.Random(SEED)
     train: dict[int, list[np.ndarray]] = {0: [], 1: []}
@@ -92,12 +93,10 @@ def main() -> None:
         with path.open("rb") as source:
             for line_number, line in enumerate(source, 1):
                 record = orjson.loads(line)
-                flow_id = record.get("flow_id")
+                flow_id = flow_identity(record.get("flow_id"))
                 label = record.get("evaluation_label")
-                if not flow_id or label is None:
-                    raise ValueError(f"Missing Flow ID or label: {path}:{line_number}")
-                target = int(label != "BENIGN")
-                partition = "test" if is_test(str(flow_id)) else "train"
+                target = binary_target(label)
+                partition = "test" if is_test(flow_id) else "train"
                 partition_counts[path.stem][f"{partition}_{target}"] += 1
                 if partition == "test":
                     continue
@@ -137,7 +136,7 @@ def main() -> None:
             return
         scores = pipeline.predict_proba(np.stack([item[2] for item in batch]))[:, 1]
         for (day, label, _), score in zip(batch, scores):
-            target = int(label != "BENIGN")
+            target = binary_target(label)
             prediction = int(score >= 0.5)
             truth.append(target)
             probabilities.append(float(score))
@@ -149,11 +148,10 @@ def main() -> None:
         with path.open("rb") as source:
             for line_number, line in enumerate(source, 1):
                 record = orjson.loads(line)
-                flow_id = record.get("flow_id")
+                flow_id = flow_identity(record.get("flow_id"))
                 label = record.get("evaluation_label")
-                if not flow_id or label is None:
-                    raise ValueError(f"Missing Flow ID or label: {path}:{line_number}")
-                if is_test(str(flow_id)):
+                binary_target(label)
+                if is_test(flow_id):
                     batch.append((
                         path.stem, str(label), feature_vector(record, features)
                     ))

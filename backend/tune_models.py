@@ -15,7 +15,7 @@ import random
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import TypedDict
+from typing import Any, TypedDict
 
 import joblib
 import numpy as np
@@ -37,13 +37,14 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
-from sklearn.pipeline import make_pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from backend.train_baseline import feature_vector, reservoir_slot
+from backend.model_inputs import binary_target, flow_identity, validate_feature_names
 
 
 SEED = 42
@@ -99,20 +100,19 @@ def partition(flow_id: str) -> str:
     return "validation" if int.from_bytes(digest, "big") % 5 == 0 else "train"
 
 
-def sample_data(data_dir: Path, audit_path: Path) -> SampleData:
+def sample_data(
+    data_dir: Path, audit_path: Path, *, train_per_class: int = 40_000,
+    validation_size: int = 25_000, test_size: int = 30_000,
+) -> SampleData:
     """Sample training, validation and Thursday test records."""
+    if min(train_per_class, validation_size, test_size) < 1:
+        raise ValueError("Sample sizes must be positive")
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
-    features = [
+    features = validate_feature_names([
         column["normalized_name"]
         for column in audit["columns"]
         if column["role"] == "candidate_feature"
-    ]
-    forbidden = {
-        "label", "evaluation_label", "attempted_category", "flow_id",
-        "id", "timestamp", "src_ip", "dst_ip",
-    }
-    if not features or forbidden.intersection(features):
-        raise ValueError("Invalid feature list")
+    ])
     paths = sorted(data_dir.glob("*.jsonl"))
     expected_days = {
         "monday", "tuesday", "wednesday", "thursday", "friday"
@@ -120,7 +120,8 @@ def sample_data(data_dir: Path, audit_path: Path) -> SampleData:
     if {path.stem for path in paths} != expected_days:
         raise ValueError("Expected all five prepared daily files")
 
-    rng = random.Random(SEED)
+    # A test/validation row must not consume randomness used for training.
+    generators = {name: random.Random(SEED + offset) for offset, name in enumerate(("train", "validation", "test"))}
     train: dict[int, list[np.ndarray]] = {0: [], 1: []}
     validation: list[tuple[np.ndarray, int]] = []
     test: list[tuple[np.ndarray, int]] = []
@@ -130,29 +131,27 @@ def sample_data(data_dir: Path, audit_path: Path) -> SampleData:
         "test": Counter(),
     }
     counts_by_day: Counter[str] = Counter()
-    capacities = {"train": 40_000, "validation": 25_000, "test": 30_000}
+    capacities = {"train": train_per_class, "validation": validation_size, "test": test_size}
 
     for path in paths:
         with path.open("rb") as source:
             for line_number, line in enumerate(source, 1):
                 record = orjson.loads(line)
-                label = record.get("evaluation_label")
-                flow_id = record.get("flow_id")
-                if label is None or not flow_id:
-                    raise ValueError(
-                        f"Missing label or flow_id: {path}:{line_number}"
-                    )
-                target = int(label != "BENIGN")
+                try:
+                    target = binary_target(record.get("evaluation_label"))
+                    flow_id = flow_identity(record.get("flow_id"))
+                except ValueError as error:
+                    raise ValueError(f"{path}:{line_number}: {error}") from error
                 part = (
                     "test" if path.stem == "thursday"
-                    else partition(str(flow_id))
+                    else partition(flow_id)
                 )
                 counts_by_day[path.stem] += 1
                 seen[part][target] += 1
 
                 if part == "train":
                     slot = reservoir_slot(
-                        seen[part][target], capacities[part], rng
+                        seen[part][target], capacities[part], generators[part]
                     )
                     if slot is not None:
                         vector = feature_vector(record, features)
@@ -163,7 +162,7 @@ def sample_data(data_dir: Path, audit_path: Path) -> SampleData:
                 else:
                     destination = validation if part == "validation" else test
                     slot = reservoir_slot(
-                        sum(seen[part].values()), capacities[part], rng
+                        sum(seen[part].values()), capacities[part], generators[part]
                     )
                     if slot is not None:
                         item = (feature_vector(record, features), target)
@@ -239,39 +238,16 @@ def candidate_specs() -> list[tuple[str, bool, object]]:
     ]
 
 
-def main() -> None:
-    """Select a model on validation and assess it on Thursday."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--data-dir", type=Path, default=Path("data/processed")
-    )
-    parser.add_argument(
-        "--audit", type=Path, default=Path("data/audit/monday.json")
-    )
-    parser.add_argument("--output-dir", type=Path, default=Path("models"))
-    args = parser.parse_args()
-    sample = sample_data(args.data_dir, args.audit)
-    arrays = sample["arrays"]
-    source_counts = {
-        key: sample[key]
-        for key in ("counts_by_day", "partition_counts")
-    }
-
-    x_train, y_train = arrays["X_train"], arrays["y_train"]
-    x_val, y_val = arrays["X_validation"], arrays["y_validation"]
-    x_test, y_test = arrays["X_test"], arrays["y_test"]
-    feature_names = arrays["feature_names"].tolist()
-    print(
-        f"Samples: train={len(y_train):,}, "
-        f"validation={len(y_val):,}, "
-        f"Thursday test={len(y_test):,}",
-        flush=True,
-    )
-
-    comparisons: list[dict[str, object]] = []
+def select_model(
+    x_train: np.ndarray, y_train: np.ndarray,
+    x_val: np.ndarray, y_val: np.ndarray, *,
+    candidates: list[tuple[str, bool, object]] | None = None,
+) -> tuple[str, Pipeline, list[dict[str, Any]]]:
+    """Fit preprocessing on training only and select by validation; no test input."""
+    comparisons: list[dict[str, Any]] = []
     selected = None
     best_key = None
-    for name, scaled, estimator in candidate_specs():
+    for name, scaled, estimator in (candidate_specs() if candidates is None else candidates):
         steps = [SimpleImputer(strategy="median")]
         if scaled:
             steps.append(StandardScaler())
@@ -299,8 +275,36 @@ def main() -> None:
             flush=True,
         )
 
-    assert selected is not None
+    if selected is None:
+        raise ValueError("At least one model candidate is required")
     selected_name, selected_pipeline = selected
+    return selected_name, selected_pipeline, comparisons
+
+
+def main() -> None:
+    """Select a model on validation and assess it on Thursday."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument("--audit", type=Path, default=Path("data/audit/monday.json"))
+    parser.add_argument("--output-dir", type=Path, default=Path("models"))
+    parser.add_argument("--train-per-class", type=int, default=40_000)
+    parser.add_argument("--validation-size", type=int, default=25_000)
+    parser.add_argument("--test-size", type=int, default=30_000)
+    args = parser.parse_args()
+    if min(args.train_per_class, args.validation_size, args.test_size) < 1:
+        parser.error("Sample sizes must be positive")
+    sample = sample_data(
+        args.data_dir, args.audit, train_per_class=args.train_per_class,
+        validation_size=args.validation_size, test_size=args.test_size,
+    )
+    arrays = sample["arrays"]
+    source_counts = {key: sample[key] for key in ("counts_by_day", "partition_counts")}
+    x_train, y_train = arrays["X_train"], arrays["y_train"]
+    x_val, y_val = arrays["X_validation"], arrays["y_validation"]
+    x_test, y_test = arrays["X_test"], arrays["y_test"]
+    feature_names = arrays["feature_names"].tolist()
+    print(f"Samples: train={len(y_train):,}, validation={len(y_val):,}, Thursday test={len(y_test):,}", flush=True)
+    selected_name, selected_pipeline, comparisons = select_model(x_train, y_train, x_val, y_val)
     final_metrics = metrics(
         y_test, selected_pipeline.predict_proba(x_test)[:, 1]
     )
@@ -310,6 +314,8 @@ def main() -> None:
         "feature_count": len(feature_names),
         "feature_names": feature_names,
         "seed": SEED,
+        "sampling_rng_policy": "independent_train_validation_test_v1",
+        "sampling_seeds": {"train": SEED, "validation": SEED + 1, "test": SEED + 2},
         "selection_rule": (
             "highest attack-class F1 on validation, then recall, "
             "then precision; threshold fixed at 0.5"
@@ -319,8 +325,8 @@ def main() -> None:
             "80/20 by deterministic flow_id hash into train/validation"
         ),
         "sampling": (
-            "40,000 per class in train; 25,000 natural-prevalence "
-            "validation; 30,000 natural-prevalence Thursday test"
+            f"{args.train_per_class:,} per class in train; {args.validation_size:,} natural-prevalence "
+            f"validation; {args.test_size:,} natural-prevalence Thursday test"
         ),
         "sample_counts": {
             "train": {
